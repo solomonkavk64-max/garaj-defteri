@@ -248,6 +248,7 @@
         .btn-inspection { background: var(--purple); }
         .btn-insurance { background: #d97706; }
         .btn-km { background: #0d9488; }
+        .btn-guest { background: #475569; margin-top: 10px; }
         .btn-danger { background: var(--danger); padding: 6px 12px; font-size: 12px; width: auto; margin-top: 8px; border-radius: 6px; }
         .btn-logout { background: var(--danger); width: auto; padding: 6px 12px; font-size: 11px; position: absolute; right: 0; top: 0; }
         .btn-calendar { background: var(--accent); padding: 6px 10px; font-size: 12px; width: auto; margin-top: 8px; text-decoration: none; display: inline-block; color: #0f172a; border-radius: 6px; font-weight: bold; }
@@ -388,6 +389,9 @@
             
             <button onclick="handleLogin()" class="btn-secondary">Giriş Yap</button>
             <button onclick="handleSignup()" style="background: var(--purple); margin-top: 10px;">Yeni Hesap Oluştur</button>
+            
+            <!-- 👤 MİSAFİR GİRİŞİ BUTONU -->
+            <button onclick="handleGuestLogin()" class="btn-guest">👤 Misafir Olarak Devam Et</button>
         </div>
     </div>
 
@@ -770,6 +774,16 @@
             alert('Kayıt başarısız: ' + error.message);
         } else {
             alert('Kayıt başarılı! Lütfen e-posta adresinize (veya spam klasörüne) gönderilen doğrulama bağlantısına tıklayarak hesabınızı etkinleştirin.');
+        }
+    }
+
+    // 👤 MİSAFİR GİRİŞİ FONKSİYONU
+    window.handleGuestLogin = async function() {
+        const { data, error } = await supabase.auth.signInAnonymously();
+        if (error) {
+            alert('Misafir girişi başarısız: ' + error.message);
+        } else if (data && data.session) {
+            showAppView(data.session);
         }
     }
 
