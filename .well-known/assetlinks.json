@@ -1,11 +1,16 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.garajdefteri.tr",
-      "sha256_cert_fingerprints":
-        ["6D:EB:B2:16:B6:BD:30:56:9D:44:7F:33:ED:28:FD:95:72:2E:26:85:B5:31:61:16:D3:26:AA:80:12:80:22:7A"]
+      "sha256_cert_fingerprints": [
+        "6F:17:09:7F:58:52:94:70:B9:93:6B:66:43:E5:D6:58:7C:BD:21:60:61:DF:28:37:6E:92:D5:2A:CA:77:50:2B",
+        "D8:8B:D3:24:5D:C4:72:90:93:3A:9E:E5:DE:37:DF:D0:03:04:F4:1B:B1:BD:B0:6A:07:9B:CA:89:85:DE:3D:B2",
+        "6D:EB:B2:16:B6:BD:30:56:9D:44:7F:33:ED:28:FD:95:72:2E:26:85:B5:31:61:16:D3:26:AA:80:12:80:22:7A"
+      ]
     }
   }
 ]
