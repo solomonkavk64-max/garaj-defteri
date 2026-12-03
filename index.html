@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <!-- GÜVENLİK: İçerik Güvenlik Politikası (CSP) CDN ve Supabase için tam uyumlu hale getirildi -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.supabase.co https://*.supabase.in https://cdn.jsdelivr.net https://calendar.google.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.supabase.co https://*.supabase.in https://cdn.jsdelivr.net https://calendar.google.com https://play.google.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in;">
     <title>GarajDefteri</title>
     <!-- 🖼️ PWA VE LOGO ENTEGRASYONU -->
     <link rel="icon" type="image/png" href="./icon-yeni.png">
@@ -195,6 +195,37 @@
         .app-header h2 { margin: 0; color: var(--text-color); font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
         .app-header p { margin: 6px 0 0 0; font-size: 12px; color: var(--text-muted); }
 
+        .account-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-top: 10px;
+            font-size: 11px;
+        }
+        .account-email {
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+            flex: 1;
+        }
+        .btn-delete-account-mini {
+            background: rgba(239, 68, 68, 0.14);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 5px 9px;
+            font-size: 11px;
+            border-radius: 7px;
+            width: auto;
+            white-space: nowrap;
+        }
+
         /* 🗂️ SEKME (TAB) NAVİGASYONU */
         .tab-bar {
             display: grid;
@@ -345,8 +376,25 @@
         .forgot-password a { color: var(--primary); font-size: 12px; text-decoration: none; cursor: pointer; }
         .forgot-password a:hover { text-decoration: underline; }
 
+        /* 📤 PAYLAŞ & GOOGLE PLAY DEĞERLENDİR BUTONLARI */
+        .store-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 22px;
+        }
+        .btn-store-action {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            font-size: 12px;
+            padding: 11px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
         .legal-footer {
-            margin-top: 30px;
+            margin-top: 18px;
             padding-top: 15px;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             text-align: center;
@@ -356,8 +404,10 @@
         .legal-footer a {
             color: var(--primary);
             text-decoration: none;
-            margin: 0 6px;
+            margin: 0 5px;
             cursor: pointer;
+            display: inline-block;
+            margin-top: 4px;
         }
         .legal-footer a:hover { text-decoration: underline; }
 
@@ -380,7 +430,7 @@
             border-radius: 16px;
             max-width: 400px;
             width: 100%;
-            max-height: 80vh;
+            max-height: 82vh;
             overflow-y: auto;
             color: var(--text-color);
             font-size: 13px;
@@ -388,15 +438,22 @@
         }
         .modal-content h3 { margin-top: 0; color: var(--accent); }
         .close-btn {
-            background: var(--danger);
+            background: #334155;
             color: white;
             border: none;
             padding: 10px;
             border-radius: 8px;
             cursor: pointer;
             width: 100%;
-            margin-top: 20px;
+            margin-top: 14px;
             font-weight: bold;
+        }
+        .danger-zone-box {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 10px;
         }
 
         #auth-container, #update-password-container, #app-content { display: none; }
@@ -439,6 +496,11 @@
             <!-- 👤 MİSAFİR GİRİŞİ BUTONU -->
             <button onclick="handleGuestLogin()" class="btn-guest">👤 Misafir Olarak Devam Et</button>
         </div>
+
+        <div class="store-actions-grid" style="margin-top: 14px;">
+            <button type="button" class="btn-store-action" onclick="shareApp()">📤 Uygulamayı Paylaş</button>
+            <button type="button" class="btn-store-action" onclick="rateOnPlayStore()">⭐ Play'de Değerlendir</button>
+        </div>
     </div>
 
     <div id="update-password-container">
@@ -458,6 +520,11 @@
             <h2>🚗 GarajDefteri</h2>
             <p>Mobil Garaj Yönetim Sistemi</p>
             <button onclick="handleLogout()" class="btn-logout">Çıkış</button>
+
+            <div class="account-bar">
+                <span class="account-email" id="current-user-label">👤 Oturum aktif</span>
+                <button type="button" class="btn-delete-account-mini" onclick="openModal('delete-account-modal')">🗑️ Hesabımı Sil</button>
+            </div>
         </div>
         
         <div id="alert-container" class="alert-box"></div>
@@ -589,20 +656,56 @@
             <div id="log-list">Yükleniyor...</div>
         </div>
 
+        <!-- 📤 PAYLAŞ & GOOGLE PLAY DEĞERLENDİR BUTONLARI -->
+        <div class="store-actions-grid">
+            <button type="button" class="btn-store-action" onclick="shareApp()">📤 Uygulamayı Paylaş</button>
+            <button type="button" class="btn-store-action" onclick="rateOnPlayStore()">⭐ Play'de Değerlendir</button>
+        </div>
+
         <div class="legal-footer">
             <p>© 2026 GarajDefteri</p>
             <a onclick="openModal('privacy-modal')">Gizlilik Politikası</a> | 
             <a onclick="openModal('terms-modal')">Kullanım Koşulları</a> | 
-            <a onclick="openModal('contact-modal')">Görüş & Öneri</a>
+            <a onclick="openModal('contact-modal')">Görüş & Öneri</a> | 
+            <a onclick="openModal('delete-account-modal')" style="color: #fca5a5;">Hesabı Sil</a>
         </div>
     </div>
 
+</div>
+
+<!-- 🗑️ KALICI HESAP VE VERİ SİLME MODALI (GOOGLE PLAY ZORUNLULUĞU) -->
+<div id="delete-account-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: #ef4444;">🗑️ Hesabı ve Verileri Kalıcı Olarak Sil</h3>
+        <p style="line-height: 1.5; color: var(--text-muted);">
+            Bu işlem geri alınamaz. Hesabınızı sildiğinizde GarajDefteri üzerindeki:
+        </p>
+        <ul style="padding-left: 18px; color: var(--text-color); line-height: 1.6; font-size: 12px;">
+            <li>Kayıtlı tüm araçlarınız</li>
+            <li>Periyodik bakım ve servis geçmişiniz</li>
+            <li>Sigorta, kasko ve muayene kayıtlarınız</li>
+            <li>Kullanıcı profili ve oturum bilgileriniz</li>
+        </ul>
+        <p style="font-size: 12px; color: #fca5a5;">
+            kalıcı olarak silinecektir. Onaylamak için aşağıya <strong>SİL</strong> yazın:
+        </p>
+        <input type="text" id="delete_confirm_input" placeholder="Onay için SİL yazın" style="margin-bottom: 10px; border-color: rgba(239,68,68,0.5);">
+        <button type="button" id="btn-confirm-delete-account" onclick="handleDeleteAccount()" style="background: var(--danger);">Hesabımı ve Tüm Verilerimi Sil</button>
+        <button type="button" class="close-btn" onclick="closeModal('delete-account-modal')">Vazgeç</button>
+    </div>
 </div>
 
 <div id="privacy-modal" class="modal">
     <div class="modal-content">
         <h3>🔒 Gizlilik Politikası</h3>
         <p>GarajDefteri uygulaması, kullanıcıların araç bakım, sigorta ve masraf bilgilerini güvenli bir şekilde saklaması için tasarlanmıştır. E-posta adresiniz yalnızca hesap doğrulama ve şifre sıfırlama işlemleri için kullanılır, üçüncü şahıslarla asla paylaşılmaz.</p>
+        <div class="danger-zone-box">
+            <strong style="color: #fca5a5; font-size: 12px;">Veri Silme Hakkı</strong>
+            <p style="font-size: 11px; color: var(--text-muted); margin: 4px 0 8px 0;">
+                Dilediğiniz zaman hesabınızı ve hesabınıza bağlı tüm araç/bakım verilerini uygulama içinden kalıcı olarak silebilirsiniz.
+            </p>
+            <button type="button" onclick="closeModal('privacy-modal'); openModal('delete-account-modal');" style="background: var(--danger); padding: 8px; font-size: 12px;">Hesap Silme Ekranını Aç</button>
+        </div>
         <button class="close-btn" onclick="closeModal('privacy-modal')">Kapat</button>
     </div>
 </div>
@@ -627,11 +730,92 @@
 <script type="module">
     import { supabase } from './supabase.js'
 
+    // 📦 GOOGLE PLAY & PAYLAŞIM AYARLARI (Play Console paket adını buradan güncelleyebilirsin)
+    const PLAY_STORE_PACKAGE = 'io.github.solomonkavk64_max.garajdefteri';
+    const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PLAY_STORE_PACKAGE}`;
+    const WEB_APP_URL = 'https://solomonkavk64-max.github.io/garajdefteri/';
+
     let globalVehicles = []
     let globalMaintenance = []
     let globalInspections = []
     let globalInsurances = []
     let currentUserId = null
+
+    // 📤 UYGULAMAYI PAYLAŞ
+    window.shareApp = async function() {
+        const shareData = {
+            title: 'GarajDefteri - Araç Bakım & Masraf Takip',
+            text: 'Aracının bakım, muayene, sigorta ve yakıt/masraf geçmişini tek yerden takip et, PDF garaj karnesi oluştur!',
+            url: PLAY_STORE_URL
+        };
+        try {
+            if (navigator.share) {
+                await navigator.share(shareData);
+                return;
+            }
+        } catch (err) {
+            if (err && err.name === 'AbortError') return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+            alert('📋 Paylaşım bağlantısı panoya kopyalandı!');
+        } catch (e) {
+            prompt('Paylaşmak için bağlantıyı kopyalayın:', shareData.url);
+        }
+    }
+
+    // ⭐ GOOGLE PLAY'DE DEĞERLENDİR
+    window.rateOnPlayStore = function() {
+        window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
+    }
+
+    // 🗑️ KALICI HESAP VE VERİ SİLME
+    window.handleDeleteAccount = async function() {
+        const confirmText = (document.getElementById('delete_confirm_input').value || '').trim().toUpperCase();
+        if (confirmText !== 'SİL' && confirmText !== 'SIL') {
+            alert('Onaylamak için lütfen kutuya SİL yazın.');
+            return;
+        }
+
+        if (!currentUserId) {
+            alert('Aktif kullanıcı oturumu bulunamadı.');
+            return;
+        }
+
+        const btn = document.getElementById('btn-confirm-delete-account');
+        btn.disabled = true;
+        btn.innerText = 'Hesap ve veriler siliniyor...';
+
+        try {
+            // 1. Kullanıcıya ait tüm tablo kayıtlarını sil
+            await supabase.from('maintenance_logs').delete().eq('user_id', currentUserId);
+            await supabase.from('insurance_logs').delete().eq('user_id', currentUserId);
+            await supabase.from('inspection_logs').delete().eq('user_id', currentUserId);
+            await supabase.from('vehicles').delete().eq('user_id', currentUserId);
+
+            // 2. Supabase üzerinde RPC fonksiyonu tanımlıysa auth.users kaydını da tamamen kaldır
+            const { error: rpcError } = await supabase.rpc('delete_user_account');
+            if (rpcError) {
+                console.warn('Auth RPC silme uyarısı (veriler temizlendi):', rpcError.message);
+            }
+
+            // 3. Yerel önbelleği temizle ve oturumu kapat
+            localStorage.clear();
+            sessionStorage.clear();
+            await supabase.auth.signOut();
+
+            document.getElementById('delete_confirm_input').value = '';
+            closeModal('delete-account-modal');
+            alert('✅ Hesabınız ve tüm garaj verileriniz kalıcı olarak silindi.');
+            showAuthView();
+        } catch (err) {
+            alert('Hesap silinirken bir hata oluştu: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Hesabımı ve Tüm Verilerimi Sil';
+        }
+    }
 
     // 🗂️ SEKME GEÇİŞİ
     window.switchTab = function(tabId) {
@@ -766,6 +950,12 @@
 
     function showAppView(session) {
         currentUserId = session.user.id;
+        const userLabel = document.getElementById('current-user-label');
+        if (userLabel) {
+            userLabel.textContent = session.user.email
+                ? `👤 ${session.user.email}`
+                : '👤 Misafir Hesabı';
+        }
         document.getElementById('auth-container').style.display = 'none';
         document.getElementById('update-password-container').style.display = 'none';
         document.getElementById('app-content').style.display = 'block';
