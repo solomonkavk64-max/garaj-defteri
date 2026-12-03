@@ -559,7 +559,7 @@
         </div>
 
         <div id="guest-notice-banner" class="guest-notice-banner">
-            ⚠️ <strong>Misafir Oturumu:</strong> Eklediğiniz veriler bu cihazda oturum açık kaldığı sürece korunur. Çıkış yaparsanız veya uygulama verilerini temizlerseniz tekrar erişemezsiniz.
+            ⚠️ <strong>Misafir Oturumu:</strong> Çıkış yaptığınızda misafir hesabınız ve tüm verileriniz kalıcı olarak silinir. Verilerinizi saklamak için kalıcı hesap oluşturabilirsiniz.
             <button type="button" onclick="openModal('upgrade-guest-modal')">💾 E-posta & Şifre Ekleyip Hesabı Kalıcı Yap</button>
         </div>
         
@@ -906,10 +906,13 @@
         btn.innerText = 'Hesap ve veriler siliniyor...';
 
         try {
-            await supabase.from('maintenance_logs').delete().eq('user_id', currentUserId);
-            await supabase.from('insurance_logs').delete().eq('user_id', currentUserId);
-            await supabase.from('inspection_logs').delete().eq('user_id', currentUserId);
-            await supabase.from('vehicles').delete().eq('user_id', currentUserId);
+            const tablesToClean = ['reminders', 'fuel_logs', 'maintenance_logs', 'insurance_logs', 'inspection_logs', 'vehicles'];
+            for (const tbl of tablesToClean) {
+                const { error: delErr } = await supabase.from(tbl).delete().eq('user_id', currentUserId);
+                if (delErr && delErr.code !== '42P01' && delErr.code !== '42703') {
+                    console.warn(`${tbl} silme uyarısı:`, delErr.message);
+                }
+            }
 
             const { error: rpcError } = await supabase.rpc('delete_user_account');
             if (rpcError) {
@@ -1245,17 +1248,49 @@
         }
     }
 
+    // 🚪 ÇIKIŞ (MİSAFİR HESAPTA UYARIYA RAĞMEN ÇIKIŞTA TÜM VERİLERİ VE HESABI SİLER)
     window.handleLogout = async function() {
         if (isGuestUser) {
-            const hasData = globalVehicles.length > 0 || globalMaintenance.length > 0 || globalInspections.length > 0 || globalInsurances.length > 0;
-            const warningMsg = hasData
-                ? '⚠️ Misafir oturumundan çıkış yaparsanız eklediğiniz araç ve bakım kayıtlarına tekrar erişemezsiniz.\n\nÖnce "Hesabı Kaydet" ile e-posta bağlamak ister misiniz? (Tamam = Çıkış Yap, İptal = Kal ve Hesabı Kaydet)'
-                : 'Misafir oturumundan çıkış yapmak istediğinize emin misiniz?';
-            if (!confirm(warningMsg)) {
-                if (hasData) openModal('upgrade-guest-modal');
+            const proceed = confirm(
+                '⚠️ Misafir oturumundan çıkış yaptığınızda bu hesaba ait tüm araç, bakım, sigorta ve muayene kayıtları ile misafir hesabınız kalıcı olarak silinecektir.\n\nVerilerinizi korumak için "İptal" deyip "Hesabı Kaydet" butonunu kullanabilirsiniz.\n\nYine de tüm verileri silip çıkış yapmak istiyor musunuz?'
+            );
+            if (!proceed) {
+                return;
+            }
+
+            const targetUserId = currentUserId;
+            try {
+                if (targetUserId) {
+                    const tablesToClean = [
+                        'reminders',
+                        'fuel_logs',
+                        'maintenance_logs',
+                        'insurance_logs',
+                        'inspection_logs',
+                        'vehicles'
+                    ];
+
+                    for (const tbl of tablesToClean) {
+                        const { error: delErr } = await supabase
+                            .from(tbl)
+                            .delete()
+                            .eq('user_id', targetUserId);
+                        if (delErr && delErr.code !== '42P01' && delErr.code !== '42703') {
+                            console.warn(`${tbl} temizleme uyarısı:`, delErr.message);
+                        }
+                    }
+
+                    const { error: rpcErr } = await supabase.rpc('delete_user_account');
+                    if (rpcErr) {
+                        console.warn('delete_user_account RPC uyarısı:', rpcErr.message);
+                    }
+                }
+            } catch (err) {
+                alert('Misafir verileri silinirken bir hata oluştu: ' + err.message);
                 return;
             }
         }
+
         await supabase.auth.signOut();
         showAuthView();
     }
