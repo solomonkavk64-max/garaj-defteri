@@ -785,7 +785,6 @@
     // 📦 GOOGLE PLAY & PAYLAŞIM AYARLARI
     const PLAY_STORE_PACKAGE = 'com.garajdefteri.tr';
     const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PLAY_STORE_PACKAGE}`;
-    const MARKET_APP_URI = `market://details?id=${PLAY_STORE_PACKAGE}`;
 
     let globalVehicles = []
     let globalMaintenance = []
@@ -818,16 +817,11 @@
         }
     }
 
-    // ⭐ DOĞRUDAN GOOGLE PLAY'DE DEĞERLENDİR
+    // ⭐ DOĞRUDAN GOOGLE PLAY'DE DEĞERLENDİR (GETAPPS SEÇENEĞİ ÇIKARMAZ)
     window.rateOnPlayStore = function() {
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
-            window.location.assign(MARKET_APP_URI);
-            setTimeout(() => {
-                if (!document.hidden) {
-                    window.location.assign(PLAY_STORE_URL);
-                }
-            }, 1000);
+            window.location.href = PLAY_STORE_URL;
         } else {
             window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
         }
