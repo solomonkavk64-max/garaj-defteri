@@ -818,14 +818,16 @@
         }
     }
 
-    // ⭐ GOOGLE PLAY'DE DEĞERLENDİR
+    // ⭐ DOĞRUDAN GOOGLE PLAY'DE DEĞERLENDİR
     window.rateOnPlayStore = function() {
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
-            window.location.href = MARKET_APP_URI;
+            window.location.assign(MARKET_APP_URI);
             setTimeout(() => {
-                window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
-            }, 900);
+                if (!document.hidden) {
+                    window.location.assign(PLAY_STORE_URL);
+                }
+            }, 1000);
         } else {
             window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
         }
