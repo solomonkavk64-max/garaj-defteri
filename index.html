@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <!-- GÜVENLİK: İçerik Güvenlik Politikası (CSP) CDN ve Supabase için tam uyumlu hale getirildi -->
+    <!-- GÜVENLİK: İçerik Güvenlik Politikası (CSP) CDN, Supabase ve Google Play için tam uyumlu -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.supabase.co https://*.supabase.in https://cdn.jsdelivr.net https://calendar.google.com https://play.google.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in;">
     <title>GarajDefteri</title>
     <!-- 🖼️ PWA VE LOGO ENTEGRASYONU -->
@@ -40,7 +40,7 @@
             justify-content: center;
         }
 
-        /* 🚗 ULTRA CANLI & HAREKETLİ BAŞLANGIÇ ANİMASYONU (SPLASH SCREEN) */
+        /* 🚗 BAŞLANGIÇ ANİMASYONU (SPLASH SCREEN) */
         #splash-screen {
             position: fixed;
             top: 0;
@@ -673,7 +673,7 @@
 
 </div>
 
-<!-- 🗑️ KALICI HESAP VE VERİ SİLME MODALI (GOOGLE PLAY ZORUNLULUĞU) -->
+<!-- 🗑️ KALICI HESAP VE VERİ SİLME MODALI -->
 <div id="delete-account-modal" class="modal">
     <div class="modal-content">
         <h3 style="color: #ef4444;">🗑️ Hesabı ve Verileri Kalıcı Olarak Sil</h3>
@@ -730,10 +730,10 @@
 <script type="module">
     import { supabase } from './supabase.js'
 
-    // 📦 GOOGLE PLAY & PAYLAŞIM AYARLARI (Play Console paket adını buradan güncelleyebilirsin)
-    const PLAY_STORE_PACKAGE = 'io.github.solomonkavk64_max.garajdefteri';
+    // 📦 GOOGLE PLAY & PAYLAŞIM AYARLARI
+    const PLAY_STORE_PACKAGE = 'com.garajdefteri.tr';
     const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PLAY_STORE_PACKAGE}`;
-    const WEB_APP_URL = 'https://solomonkavk64-max.github.io/garajdefteri/';
+    const MARKET_APP_URI = `market://details?id=${PLAY_STORE_PACKAGE}`;
 
     let globalVehicles = []
     let globalMaintenance = []
@@ -745,7 +745,7 @@
     window.shareApp = async function() {
         const shareData = {
             title: 'GarajDefteri - Araç Bakım & Masraf Takip',
-            text: 'Aracının bakım, muayene, sigorta ve yakıt/masraf geçmişini tek yerden takip et, PDF garaj karnesi oluştur!',
+            text: 'Aracının bakım, muayene, sigorta ve masraf geçmişini tek yerden takip et, PDF garaj karnesi oluştur!',
             url: PLAY_STORE_URL
         };
         try {
@@ -765,9 +765,17 @@
         }
     }
 
-    // ⭐ GOOGLE PLAY'DE DEĞERLENDİR
+    // ⭐ GOOGLE PLAY'DE DEĞERLENDİR (Android Play Store uygulamasını doğrudan tetikler, web yedeği içerir)
     window.rateOnPlayStore = function() {
-        window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
+        if (isAndroid) {
+            window.location.href = MARKET_APP_URI;
+            setTimeout(() => {
+                window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
+            }, 900);
+        } else {
+            window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
+        }
     }
 
     // 🗑️ KALICI HESAP VE VERİ SİLME
@@ -788,13 +796,13 @@
         btn.innerText = 'Hesap ve veriler siliniyor...';
 
         try {
-            // 1. Kullanıcıya ait tüm tablo kayıtlarını sil
+            // 1. Kullanıcıya ait tablo kayıtlarını sil
             await supabase.from('maintenance_logs').delete().eq('user_id', currentUserId);
             await supabase.from('insurance_logs').delete().eq('user_id', currentUserId);
             await supabase.from('inspection_logs').delete().eq('user_id', currentUserId);
             await supabase.from('vehicles').delete().eq('user_id', currentUserId);
 
-            // 2. Supabase üzerinde RPC fonksiyonu tanımlıysa auth.users kaydını da tamamen kaldır
+            // 2. Supabase RPC fonksiyonu ile auth.users kaydını ve kalan satırları tamamen kaldır
             const { error: rpcError } = await supabase.rpc('delete_user_account');
             if (rpcError) {
                 console.warn('Auth RPC silme uyarısı (veriler temizlendi):', rpcError.message);
