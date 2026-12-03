@@ -199,7 +199,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             background: var(--input-bg);
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -215,6 +215,17 @@
             text-align: left;
             flex: 1;
         }
+        .btn-upgrade-guest-mini {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            padding: 5px 8px;
+            font-size: 11px;
+            border-radius: 7px;
+            width: auto;
+            white-space: nowrap;
+            display: none;
+        }
         .btn-delete-account-mini {
             background: rgba(239, 68, 68, 0.14);
             color: #fca5a5;
@@ -224,6 +235,25 @@
             border-radius: 7px;
             width: auto;
             white-space: nowrap;
+        }
+
+        .guest-notice-banner {
+            display: none;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fcd34d;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            line-height: 1.45;
+            text-align: left;
+        }
+        .guest-notice-banner button {
+            margin-top: 8px;
+            background: var(--success);
+            padding: 7px 10px;
+            font-size: 12px;
         }
 
         /* 🗂️ SEKME (TAB) NAVİGASYONU */
@@ -523,8 +553,14 @@
 
             <div class="account-bar">
                 <span class="account-email" id="current-user-label">👤 Oturum aktif</span>
+                <button type="button" id="btn-upgrade-guest" class="btn-upgrade-guest-mini" onclick="openModal('upgrade-guest-modal')">💾 Hesabı Kaydet</button>
                 <button type="button" class="btn-delete-account-mini" onclick="openModal('delete-account-modal')">🗑️ Hesabımı Sil</button>
             </div>
+        </div>
+
+        <div id="guest-notice-banner" class="guest-notice-banner">
+            ⚠️ <strong>Misafir Oturumu:</strong> Eklediğiniz veriler bu cihazda oturum açık kaldığı sürece korunur. Çıkış yaparsanız veya uygulama verilerini temizlerseniz tekrar erişemezsiniz.
+            <button type="button" onclick="openModal('upgrade-guest-modal')">💾 E-posta & Şifre Ekleyip Hesabı Kalıcı Yap</button>
         </div>
         
         <div id="alert-container" class="alert-box"></div>
@@ -673,6 +709,22 @@
 
 </div>
 
+<!-- 💾 MİSAFİR HESABINI KALICI HESABA DÖNÜŞTÜRME MODALI -->
+<div id="upgrade-guest-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: var(--success);">💾 Misafir Hesabını Kalıcı Yap</h3>
+        <p style="line-height: 1.5; color: var(--text-muted);">
+            Mevcut araç, bakım, sigorta ve muayene kayıtlarınız korunarak hesabınıza e-posta ve şifre tanımlanır. Böylece dilediğiniz cihazdan giriş yapabilirsiniz.
+        </p>
+        <label>E-posta Adresi:</label>
+        <input type="email" id="upgrade_email" placeholder="ornek@mail.com">
+        <label>Şifre Belirleyin:</label>
+        <input type="password" id="upgrade_password" placeholder="En az 6 karakter">
+        <button type="button" id="btn-confirm-upgrade-guest" onclick="handleUpgradeGuest()" style="background: var(--success);">Hesabı Kaydet ve Bağla</button>
+        <button type="button" class="close-btn" onclick="closeModal('upgrade-guest-modal')">Vazgeç</button>
+    </div>
+</div>
+
 <!-- 🗑️ KALICI HESAP VE VERİ SİLME MODALI -->
 <div id="delete-account-modal" class="modal">
     <div class="modal-content">
@@ -740,6 +792,7 @@
     let globalInspections = []
     let globalInsurances = []
     let currentUserId = null
+    let isGuestUser = false
 
     // 📤 UYGULAMAYI PAYLAŞ
     window.shareApp = async function() {
@@ -765,7 +818,7 @@
         }
     }
 
-    // ⭐ GOOGLE PLAY'DE DEĞERLENDİR (Android Play Store uygulamasını doğrudan tetikler, web yedeği içerir)
+    // ⭐ GOOGLE PLAY'DE DEĞERLENDİR
     window.rateOnPlayStore = function() {
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
@@ -775,6 +828,63 @@
             }, 900);
         } else {
             window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
+        }
+    }
+
+    // 💾 MİSAFİR HESABINI E-POSTA & ŞİFRE İLE KALICI HESABA DÖNÜŞTÜRME
+    window.handleUpgradeGuest = async function() {
+        const email = document.getElementById('upgrade_email').value.trim();
+        const password = document.getElementById('upgrade_password').value;
+
+        if (!email || !password) {
+            alert('Lütfen e-posta ve şifre alanlarını doldurun!');
+            return;
+        }
+
+        const emailCheck = validateEmailStrict(email);
+        if (!emailCheck.valid) {
+            alert(emailCheck.message);
+            return;
+        }
+
+        if (password.length < 6) {
+            alert('Şifreniz en az 6 karakter olmalıdır!');
+            return;
+        }
+
+        const btn = document.getElementById('btn-confirm-upgrade-guest');
+        btn.disabled = true;
+        btn.innerText = 'Kaydediliyor...';
+
+        try {
+            const { data, error } = await supabase.auth.updateUser({
+                email,
+                password
+            }, {
+                emailRedirectTo: window.location.origin + window.location.pathname
+            });
+
+            if (error) {
+                alert('Hesap bağlanamadı: ' + error.message);
+                return;
+            }
+
+            document.getElementById('upgrade_email').value = '';
+            document.getElementById('upgrade_password').value = '';
+            closeModal('upgrade-guest-modal');
+            alert('✅ E-posta ve şifreniz tanımlandı! Doğrulama bağlantısı için gelen kutunuzu (veya spam klasörünü) kontrol edin. Mevcut verileriniz korundu.');
+
+            if (data && data.user) {
+                isGuestUser = false;
+                document.getElementById('current-user-label').textContent = `👤 ${email}`;
+                document.getElementById('btn-upgrade-guest').style.display = 'none';
+                document.getElementById('guest-notice-banner').style.display = 'none';
+            }
+        } catch (err) {
+            alert('Bir hata oluştu: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Hesabı Kaydet ve Bağla';
         }
     }
 
@@ -796,19 +906,16 @@
         btn.innerText = 'Hesap ve veriler siliniyor...';
 
         try {
-            // 1. Kullanıcıya ait tablo kayıtlarını sil
             await supabase.from('maintenance_logs').delete().eq('user_id', currentUserId);
             await supabase.from('insurance_logs').delete().eq('user_id', currentUserId);
             await supabase.from('inspection_logs').delete().eq('user_id', currentUserId);
             await supabase.from('vehicles').delete().eq('user_id', currentUserId);
 
-            // 2. Supabase RPC fonksiyonu ile auth.users kaydını ve kalan satırları tamamen kaldır
             const { error: rpcError } = await supabase.rpc('delete_user_account');
             if (rpcError) {
                 console.warn('Auth RPC silme uyarısı (veriler temizlendi):', rpcError.message);
             }
 
-            // 3. Yerel önbelleği temizle ve oturumu kapat
             localStorage.clear();
             sessionStorage.clear();
             await supabase.auth.signOut();
@@ -958,12 +1065,22 @@
 
     function showAppView(session) {
         currentUserId = session.user.id;
+        isGuestUser = Boolean(session.user.is_anonymous || !session.user.email);
+
         const userLabel = document.getElementById('current-user-label');
-        if (userLabel) {
-            userLabel.textContent = session.user.email
-                ? `👤 ${session.user.email}`
-                : '👤 Misafir Hesabı';
+        const upgradeBtn = document.getElementById('btn-upgrade-guest');
+        const guestBanner = document.getElementById('guest-notice-banner');
+
+        if (isGuestUser) {
+            if (userLabel) userLabel.textContent = '👤 Misafir Hesabı';
+            if (upgradeBtn) upgradeBtn.style.display = 'inline-block';
+            if (guestBanner) guestBanner.style.display = 'block';
+        } else {
+            if (userLabel) userLabel.textContent = `👤 ${session.user.email}`;
+            if (upgradeBtn) upgradeBtn.style.display = 'none';
+            if (guestBanner) guestBanner.style.display = 'none';
         }
+
         document.getElementById('auth-container').style.display = 'none';
         document.getElementById('update-password-container').style.display = 'none';
         document.getElementById('app-content').style.display = 'block';
@@ -972,13 +1089,14 @@
 
     function showAuthView() {
         currentUserId = null;
+        isGuestUser = false;
         document.getElementById('auth-container').style.display = 'block';
         document.getElementById('update-password-container').style.display = 'none';
         document.getElementById('app-content').style.display = 'none';
     }
 
     supabase.auth.onAuthStateChange((event, session) => {
-        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
+        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session) {
             showAppView(session);
         } else if (event === 'SIGNED_OUT') {
             showAuthView();
@@ -1128,6 +1246,16 @@
     }
 
     window.handleLogout = async function() {
+        if (isGuestUser) {
+            const hasData = globalVehicles.length > 0 || globalMaintenance.length > 0 || globalInspections.length > 0 || globalInsurances.length > 0;
+            const warningMsg = hasData
+                ? '⚠️ Misafir oturumundan çıkış yaparsanız eklediğiniz araç ve bakım kayıtlarına tekrar erişemezsiniz.\n\nÖnce "Hesabı Kaydet" ile e-posta bağlamak ister misiniz? (Tamam = Çıkış Yap, İptal = Kal ve Hesabı Kaydet)'
+                : 'Misafir oturumundan çıkış yapmak istediğinize emin misiniz?';
+            if (!confirm(warningMsg)) {
+                if (hasData) openModal('upgrade-guest-modal');
+                return;
+            }
+        }
         await supabase.auth.signOut();
         showAuthView();
     }
