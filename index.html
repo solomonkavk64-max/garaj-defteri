@@ -324,6 +324,27 @@
             margin-bottom: 8px;
         }
 
+        .template-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .template-chip {
+            background: rgba(148, 163, 184, 0.1);
+            color: #cbd5e1;
+            border: 1px solid var(--border);
+            padding: 5px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            width: auto;
+            border-radius: 999px;
+        }
+        .template-chip:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+            color: #ffffff;
+        }
+
         .form-group {
             margin-bottom: 16px;
             background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(11, 16, 29, 0.96));
@@ -338,7 +359,7 @@
 
         label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 
-        input, select {
+        input, select, textarea {
             width: 100%;
             padding: 12px;
             box-sizing: border-box;
@@ -348,10 +369,11 @@
             color: var(--text-color);
             font-size: 14px;
             margin-bottom: 12px;
+            font-family: inherit;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        input:focus, select:focus {
+        input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
@@ -373,13 +395,16 @@
 
         button:active { transform: scale(0.98); }
         button:hover { filter: brightness(1.08); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .btn-secondary { background: linear-gradient(135deg, #3b82f6, #2563eb); }
         .btn-inspection { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
         .btn-insurance { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
         .btn-km { background: linear-gradient(135deg, #14b8a6, #0d9488); }
         .btn-guest { background: #334155; margin-top: 10px; }
-        .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 6px 12px; font-size: 12px; width: auto; margin-top: 8px; border-radius: 8px; }
+        .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .btn-edit { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); padding: 6px 12px; font-size: 12px; width: auto; border-radius: 8px; }
+        .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 6px 12px; font-size: 12px; width: auto; border-radius: 8px; }
         .btn-logout { background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.45); width: auto; padding: 6px 11px; font-size: 11px; position: absolute; right: 10px; top: 10px; border-radius: 8px; }
         .btn-calendar { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); padding: 6px 10px; font-size: 12px; width: auto; margin-top: 8px; text-decoration: none; display: inline-block; color: #fcd34d; border-radius: 8px; font-weight: 700; }
 
@@ -436,6 +461,15 @@
             font-weight: 800;
             letter-spacing: 0.5px;
             margin-left: 6px;
+        }
+
+        .vehicle-note {
+            margin-top: 6px;
+            padding: 7px 10px;
+            background: rgba(148, 163, 184, 0.08);
+            border-radius: 8px;
+            font-size: 11px;
+            color: #cbd5e1;
         }
         
         .receipt-link { color: #60a5fa; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 6px; }
@@ -514,7 +548,7 @@
             border-radius: 10px;
             cursor: pointer;
             width: 100%;
-            margin-top: 14px;
+            margin-top: 10px;
             font-weight: bold;
         }
         .danger-zone-box {
@@ -634,7 +668,7 @@
                 <label for="km_vehicle_select">Araç Seçin:</label>
                 <select id="km_vehicle_select"><option value="">Araç yükleniyor...</option></select>
                 <input type="number" id="new_km" placeholder="Yeni Kilometre">
-                <button class="btn-km" onclick="updateVehicleKm()">Kilometreyi Güncelle</button>
+                <button class="btn-km" id="btn_update_km" onclick="updateVehicleKm()">Kilometreyi Güncelle</button>
             </div>
 
             <div class="form-group">
@@ -644,7 +678,8 @@
                 <input type="number" id="year" placeholder="Yıl (Örn: 2023)">
                 <input type="number" id="current_km" placeholder="Güncel Kilometre (Örn: 35000)">
                 <input type="text" id="plate" placeholder="Plaka (Örn: 03AB123)">
-                <button onclick="addVehicle()">Aracı Kaydet</button>
+                <input type="text" id="vehicle_note" placeholder="Not / Lastik Ebadı / Servis Bilgisi (İsteğe bağlı)">
+                <button id="btn_add_vehicle" onclick="addVehicle()">Aracı Kaydet</button>
             </div>
 
             <h3 style="font-size:14px; color:var(--text-muted); margin-bottom:6px;">Garajdaki Araçlarım</h3>
@@ -657,6 +692,16 @@
                 <h3>🔧 Bakım / Rutin Servis Ekle</h3>
                 <label for="vehicle_select">Araç Seçin:</label>
                 <select id="vehicle_select"><option value="">Araç yükleniyor...</option></select>
+
+                <label>Hızlı Bakım Şablonları:</label>
+                <div class="template-chips">
+                    <button type="button" class="template-chip" onclick="applyMaintenanceTemplate('Yağ + Filtre Bakımı')">🛢️ Yağ + Filtre</button>
+                    <button type="button" class="template-chip" onclick="applyMaintenanceTemplate('Lastik Değişimi / Rot Balans')">🛞 Lastik & Rot</button>
+                    <button type="button" class="template-chip" onclick="applyMaintenanceTemplate('Fren Balata ve Disk Bakımı')">🛑 Fren & Balata</button>
+                    <button type="button" class="template-chip" onclick="applyMaintenanceTemplate('Klima ve Polen Bakımı')">❄️ Klima Bakımı</button>
+                    <button type="button" class="template-chip" onclick="applyMaintenanceTemplate('Akü Değişimi')">🔋 Akü</button>
+                </div>
+
                 <input type="text" id="title" placeholder="İşlem Tanımı (Örn: Yağ Değişimi)">
                 <input type="number" id="cost" placeholder="Tutar (TL)">
                 <input type="number" id="log_km" placeholder="İşlem Anındaki KM">
@@ -707,6 +752,14 @@
 
         <!-- SEKME 3: GEÇMİŞ & PDF RAPOR -->
         <div id="tab-history" class="tab-panel">
+            <div class="form-group">
+                <h3>🔎 Geçmiş Kayıtları Filtrele</h3>
+                <label for="history_vehicle_filter">Gösterilecek Araç:</label>
+                <select id="history_vehicle_filter" onchange="handleHistoryFilterChange()">
+                    <option value="">Tüm Araçlar</option>
+                </select>
+            </div>
+
             <div class="form-group" style="border: 1px solid rgba(96, 165, 250, 0.35);">
                 <h3 style="color: #60a5fa;">📑 Dijital Garaj Raporu Oluştur (PDF)</h3>
                 <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
@@ -714,7 +767,7 @@
                 </p>
                 <label for="report_vehicle_select">Raporu Alınacak Araç:</label>
                 <select id="report_vehicle_select">
-                    <option value="">Araç yükleniyor...</option>
+                    <option value="">Araç seçiniz</option>
                 </select>
                 <button onclick="generateVehicleReport()" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); margin-top: 5px;">
                     📄 PDF Raporu Oluştur & İndir
@@ -746,6 +799,16 @@
         </div>
     </div>
 
+</div>
+
+<!-- ✏️ KAYIT DÜZENLEME MODALI -->
+<div id="edit-record-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: #60a5fa;">✏️ Kaydı Düzenle</h3>
+        <div id="edit-fields-container"></div>
+        <button type="button" id="btn-save-edit" onclick="saveEditedRecord()" class="btn-secondary">Değişiklikleri Kaydet</button>
+        <button type="button" class="close-btn" onclick="closeModal('edit-record-modal')">Vazgeç</button>
+    </div>
 </div>
 
 <!-- 💾 MİSAFİR HESABINI KALICI HESABA DÖNÜŞTÜRME MODALI -->
@@ -831,6 +894,7 @@
     let globalInsurances = []
     let currentUserId = null
     let isGuestUser = false
+    let editingContext = null
 
     // 📤 UYGULAMAYI PAYLAŞ
     window.shareApp = async function() {
@@ -863,6 +927,233 @@
             window.location.href = PLAY_STORE_URL;
         } else {
             window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
+        }
+    }
+
+    // 🧹 STORAGE DOSYA TEMİZLİĞİ (BELGE URL'SİNDEN DOSYA ADINI ÇIKARIP SİLER)
+    async function deleteReceiptFileByUrl(fileUrl) {
+        if (!fileUrl) return;
+        try {
+            const marker = '/object/public/receipts/';
+            const idx = fileUrl.indexOf(marker);
+            if (idx === -1) return;
+            const rawPath = fileUrl.slice(idx + marker.length).split('?')[0];
+            if (!rawPath) return;
+            await supabase.storage.from('receipts').remove([decodeURIComponent(rawPath)]);
+        } catch (e) {
+            console.warn('Belge silme uyarısı:', e);
+        }
+    }
+
+    // 🏷️ HIZLI BAKIM ŞABLONU UYGULA
+    window.applyMaintenanceTemplate = function(templateTitle) {
+        const titleInput = document.getElementById('title');
+        if (titleInput) {
+            titleInput.value = templateTitle;
+            titleInput.focus();
+        }
+    }
+
+    // 🔎 GEÇMİŞ FİLTRESİ DEĞİŞİMİ
+    window.handleHistoryFilterChange = function() {
+        const selectedId = document.getElementById('history_vehicle_filter').value;
+        const reportSelect = document.getElementById('report_vehicle_select');
+        if (selectedId && reportSelect) {
+            reportSelect.value = selectedId;
+        }
+        renderInsurances();
+        renderInspections();
+        renderLogs();
+    }
+
+    // ✏️ KAYIT DÜZENLEME EKRANI
+    window.openEditModal = function(type, id) {
+        const container = document.getElementById('edit-fields-container');
+        editingContext = { type, id };
+
+        if (type === 'vehicle') {
+            const v = globalVehicles.find(item => String(item.id) === String(id));
+            if (!v) return;
+            container.innerHTML = `
+                <label>Marka:</label>
+                <input type="text" id="edit_brand" value="${escapeAttr(v.brand || '')}">
+                <label>Model:</label>
+                <input type="text" id="edit_model" value="${escapeAttr(v.model || '')}">
+                <label>Yıl:</label>
+                <input type="number" id="edit_year" value="${v.year || ''}">
+                <label>Güncel KM:</label>
+                <input type="number" id="edit_km" value="${v.current_km || ''}">
+                <label>Plaka:</label>
+                <input type="text" id="edit_plate" value="${escapeAttr(v.plate || '')}">
+                <label>Not / Lastik / Servis Bilgisi:</label>
+                <input type="text" id="edit_note" value="${escapeAttr(v.note || '')}">
+            `;
+        } else if (type === 'maintenance') {
+            const m = globalMaintenance.find(item => String(item.id) === String(id));
+            if (!m) return;
+            container.innerHTML = `
+                <label>İşlem Tanımı:</label>
+                <input type="text" id="edit_title" value="${escapeAttr(m.title || '')}">
+                <label>Tutar (TL):</label>
+                <input type="number" id="edit_cost" value="${m.cost ?? ''}">
+                <label>İşlem KM:</label>
+                <input type="number" id="edit_log_km" value="${m.km ?? ''}">
+                <label>Tarih:</label>
+                <input type="date" id="edit_date" value="${m.date || ''}">
+                <label>Sonraki Bakım KM:</label>
+                <input type="number" id="edit_next_km" value="${m.next_km ?? ''}">
+                <label>Sonraki Bakım Tarihi:</label>
+                <input type="date" id="edit_next_date" value="${m.next_date || ''}">
+            `;
+        } else if (type === 'insurance') {
+            const s = globalInsurances.find(item => String(item.id) === String(id));
+            if (!s) return;
+            container.innerHTML = `
+                <label>Poliçe Türü:</label>
+                <select id="edit_ins_type">
+                    <option value="Kasko" ${s.insurance_type === 'Kasko' ? 'selected' : ''}>Kasko</option>
+                    <option value="Trafik Sigortası" ${s.insurance_type === 'Trafik Sigortası' ? 'selected' : ''}>Trafik Sigortası</option>
+                </select>
+                <label>Sigorta Şirketi:</label>
+                <input type="text" id="edit_company" value="${escapeAttr(s.company_name || '')}">
+                <label>Başlangıç Tarihi:</label>
+                <input type="date" id="edit_start_date" value="${s.start_date || ''}">
+                <label>Bitiş Tarihi:</label>
+                <input type="date" id="edit_expiry_date" value="${s.expiry_date || ''}">
+                <label>Ücret (TL):</label>
+                <input type="number" id="edit_ins_cost" value="${s.cost ?? ''}">
+            `;
+        } else if (type === 'inspection') {
+            const i = globalInspections.find(item => String(item.id) === String(id));
+            if (!i) return;
+            container.innerHTML = `
+                <label>Muayene Tarihi:</label>
+                <input type="date" id="edit_insp_date" value="${i.inspection_date || ''}">
+                <label>Son Geçerlilik Tarihi:</label>
+                <input type="date" id="edit_insp_expiry" value="${i.expiry_date || ''}">
+                <label>Ücret (TL):</label>
+                <input type="number" id="edit_insp_cost" value="${i.cost ?? ''}">
+            `;
+        }
+
+        openModal('edit-record-modal');
+    }
+
+    function escapeAttr(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    window.saveEditedRecord = async function() {
+        if (!editingContext) return;
+        const { type, id } = editingContext;
+        const btn = document.getElementById('btn-save-edit');
+        btn.disabled = true;
+        btn.innerText = 'Kaydediliyor...';
+
+        try {
+            if (type === 'vehicle') {
+                const brand = document.getElementById('edit_brand').value.trim();
+                const model = document.getElementById('edit_model').value.trim();
+                const yearVal = document.getElementById('edit_year').value;
+                const kmVal = document.getElementById('edit_km').value;
+                const plate = document.getElementById('edit_plate').value.trim().toUpperCase();
+                const note = document.getElementById('edit_note').value.trim();
+                if (!brand || !model || !kmVal) {
+                    alert('Marka, model ve kilometre zorunludur.');
+                    return;
+                }
+                const payload = {
+                    brand,
+                    model,
+                    year: yearVal ? parseInt(yearVal, 10) : null,
+                    current_km: parseInt(kmVal, 10),
+                    plate
+                };
+                if (note) payload.note = note;
+
+                let { error } = await supabase.from('vehicles').update(payload).eq('id', id);
+                if (error && error.message && error.message.includes('note')) {
+                    delete payload.note;
+                    ({ error } = await supabase.from('vehicles').update(payload).eq('id', id));
+                }
+                if (error) { alert('Güncellenemedi: ' + error.message); return; }
+                closeModal('edit-record-modal');
+                await fetchVehicles();
+                await fetchLogs();
+            } else if (type === 'maintenance') {
+                const title = document.getElementById('edit_title').value.trim();
+                const costVal = document.getElementById('edit_cost').value;
+                const logKmVal = document.getElementById('edit_log_km').value;
+                const dateVal = document.getElementById('edit_date').value;
+                const nextKmVal = document.getElementById('edit_next_km').value;
+                const nextDateVal = document.getElementById('edit_next_date').value;
+                if (!title || costVal === '') {
+                    alert('İşlem tanımı ve tutar zorunludur.');
+                    return;
+                }
+                if (dateVal && nextDateVal && nextDateVal < dateVal) {
+                    const ok = confirm('Sonraki bakım tarihi işlem tarihinden önce görünüyor. Yine de kaydedilsin mi?');
+                    if (!ok) return;
+                }
+                const { error } = await supabase.from('maintenance_logs').update({
+                    title,
+                    cost: parseFloat(costVal),
+                    km: logKmVal ? parseInt(logKmVal, 10) : null,
+                    date: dateVal || null,
+                    next_km: nextKmVal ? parseInt(nextKmVal, 10) : null,
+                    next_date: nextDateVal || null
+                }).eq('id', id);
+                if (error) { alert('Güncellenemedi: ' + error.message); return; }
+                closeModal('edit-record-modal');
+                await fetchLogs();
+            } else if (type === 'insurance') {
+                const insurance_type = document.getElementById('edit_ins_type').value;
+                const company_name = document.getElementById('edit_company').value.trim();
+                const start_date = document.getElementById('edit_start_date').value;
+                const expiry_date = document.getElementById('edit_expiry_date').value;
+                const costVal = document.getElementById('edit_ins_cost').value;
+                if (!start_date || !expiry_date) {
+                    alert('Başlangıç ve bitiş tarihi zorunludur.');
+                    return;
+                }
+                if (expiry_date < start_date) {
+                    alert('Bitiş tarihi başlangıç tarihinden önce olamaz.');
+                    return;
+                }
+                const { error } = await supabase.from('insurance_logs').update({
+                    insurance_type,
+                    company_name,
+                    start_date,
+                    expiry_date,
+                    cost: costVal ? parseFloat(costVal) : null
+                }).eq('id', id);
+                if (error) { alert('Güncellenemedi: ' + error.message); return; }
+                closeModal('edit-record-modal');
+                await fetchInsurances();
+            } else if (type === 'inspection') {
+                const inspection_date = document.getElementById('edit_insp_date').value;
+                const expiry_date = document.getElementById('edit_insp_expiry').value;
+                const costVal = document.getElementById('edit_insp_cost').value;
+                if (!inspection_date || !expiry_date) {
+                    alert('Muayene tarihi ve son geçerlilik tarihi zorunludur.');
+                    return;
+                }
+                if (expiry_date < inspection_date) {
+                    alert('Son geçerlilik tarihi muayene tarihinden önce olamaz.');
+                    return;
+                }
+                const { error } = await supabase.from('inspection_logs').update({
+                    inspection_date,
+                    expiry_date,
+                    cost: costVal ? parseFloat(costVal) : null
+                }).eq('id', id);
+                if (error) { alert('Güncellenemedi: ' + error.message); return; }
+                closeModal('edit-record-modal');
+                await fetchInspections();
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Değişiklikleri Kaydet';
         }
     }
 
@@ -1427,12 +1718,17 @@
         if (endDate) endDate.setHours(23, 59, 59, 999);
 
         let totalMaint = 0;
+        let recordCount = 0;
+
         globalMaintenance.forEach(item => {
             const itemDate = item.date ? new Date(item.date) : null;
             let pass = true;
             if (startDate && itemDate && itemDate < startDate) pass = false;
             if (endDate && itemDate && itemDate > endDate) pass = false;
-            if (pass) totalMaint += parseFloat(item.cost) || 0;
+            if (pass) {
+                totalMaint += parseFloat(item.cost) || 0;
+                if (parseFloat(item.cost) > 0) recordCount++;
+            }
         });
 
         let totalInsp = 0;
@@ -1441,7 +1737,10 @@
             let pass = true;
             if (startDate && itemDate && itemDate < startDate) pass = false;
             if (endDate && itemDate && itemDate > endDate) pass = false;
-            if (pass) totalInsp += parseFloat(item.cost) || 0;
+            if (pass) {
+                totalInsp += parseFloat(item.cost) || 0;
+                if (parseFloat(item.cost) > 0) recordCount++;
+            }
         });
 
         let totalIns = 0;
@@ -1450,15 +1749,21 @@
             let pass = true;
             if (startDate && itemDate && itemDate < startDate) pass = false;
             if (endDate && itemDate && itemDate > endDate) pass = false;
-            if (pass) totalIns += parseFloat(item.cost) || 0;
+            if (pass) {
+                totalIns += parseFloat(item.cost) || 0;
+                if (parseFloat(item.cost) > 0) recordCount++;
+            }
         });
 
         const grandTotal = totalMaint + totalInsp + totalIns;
+        const avgPerRecord = recordCount > 0 ? Math.round(grandTotal / recordCount) : 0;
+
         let infoText = "Tüm Zamanlar";
         if (startDateVal && endDateVal) infoText = `${startDateVal} - ${endDateVal}`;
 
         costDisplay.innerHTML = `Harcama (${infoText}): <strong style="color:#fbbf24; font-size:16px;">${grandTotal.toLocaleString('tr-TR')} TL</strong><br>
-            <span style="font-size: 11px; color: var(--text-muted);">(Bakım: ${totalMaint.toLocaleString('tr-TR')} | Muayene: ${totalInsp.toLocaleString('tr-TR')} | Sigorta: ${totalIns.toLocaleString('tr-TR')})</span>`;
+            <span style="font-size: 11px; color: var(--text-muted);">(Bakım: ${totalMaint.toLocaleString('tr-TR')} | Muayene: ${totalInsp.toLocaleString('tr-TR')} | Sigorta: ${totalIns.toLocaleString('tr-TR')})</span><br>
+            <span style="font-size: 11px; color: #93c5fd;">İşlem Başına Ortalama: ${avgPerRecord.toLocaleString('tr-TR')} TL</span>`;
     }
 
     window.resetDateFilter = function() {
@@ -1474,11 +1779,12 @@
         const kmSelectBox = document.getElementById('km_vehicle_select');
         const insSelectBox = document.getElementById('insurance_vehicle_select');
         const reportSelectBox = document.getElementById('report_vehicle_select');
+        const historyFilterBox = document.getElementById('history_vehicle_filter');
+        const prevHistoryFilter = historyFilterBox ? historyFilterBox.value : '';
         
         const { data, error } = await supabase.from('vehicles').select('*').order('created_at', { ascending: false });
         if (error) { listDiv.innerHTML = 'Hata: ' + error.message; return; }
 
-        // ID bazında tekilleştirerek çift kayıt görünmesini engelle
         const seenIds = new Set();
         globalVehicles = (data || []).filter(v => {
             const key = String(v.id);
@@ -1493,6 +1799,7 @@
         if (kmSelectBox) kmSelectBox.innerHTML = defaultOption;
         if (insSelectBox) insSelectBox.innerHTML = defaultOption;
         if (reportSelectBox) reportSelectBox.innerHTML = defaultOption;
+        if (historyFilterBox) historyFilterBox.innerHTML = '<option value="">Tüm Araçlar</option>';
 
         if (globalVehicles.length === 0) { listDiv.innerHTML = 'Henüz eklenmiş araç yok.'; return; }
 
@@ -1500,11 +1807,16 @@
         globalVehicles.forEach(vehicle => {
             const kmText = vehicle.current_km ? `${Number(vehicle.current_km).toLocaleString('tr-TR')} KM` : 'KM yok';
             const plateBadge = vehicle.plate ? `<span class="plate-tag">${vehicle.plate}</span>` : `<span class="plate-tag">PLAKASIZ</span>`;
+            const noteHtml = vehicle.note ? `<div class="vehicle-note">📌 ${escapeAttr(vehicle.note)}</div>` : '';
             listDiv.innerHTML += `
                 <div class="vehicle-card">
                     <div><strong>${vehicle.brand} ${vehicle.model} (${vehicle.year || 'Yıl yok'})</strong>${plateBadge}</div>
                     <div style="color:var(--text-muted); margin-top:4px;">Güncel Kilometre: <strong style="color:#f8fafc;">${kmText}</strong></div>
-                    <button class="btn-danger" onclick="deleteVehicle('${vehicle.id}')">Aracı Sil</button>
+                    ${noteHtml}
+                    <div class="card-actions">
+                        <button class="btn-edit" onclick="openEditModal('vehicle', '${vehicle.id}')">✏️ Düzenle</button>
+                        <button class="btn-danger" onclick="deleteVehicle('${vehicle.id}')">Aracı Sil</button>
+                    </div>
                 </div>
             `;
             const optHtml = `<option value="${vehicle.id}">${vehicle.brand} ${vehicle.model} (${vehicle.plate || 'Plakasız'})</option>`;
@@ -1513,22 +1825,29 @@
             if (kmSelectBox) kmSelectBox.innerHTML += optHtml;
             if (insSelectBox) insSelectBox.innerHTML += optHtml;
             if (reportSelectBox) reportSelectBox.innerHTML += optHtml;
+            if (historyFilterBox) historyFilterBox.innerHTML += optHtml;
         });
+
+        if (historyFilterBox && prevHistoryFilter && globalVehicles.some(v => String(v.id) === String(prevHistoryFilter))) {
+            historyFilterBox.value = prevHistoryFilter;
+        }
         checkReminders();
     }
 
-    async function fetchInsurances() {
+    function renderInsurances() {
         const insDiv = document.getElementById('insurance-list');
-        const { data, error } = await supabase.from('insurance_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
-        if (error) { insDiv.innerHTML = 'Sigortalar yüklenemedi: ' + error.message; return; }
+        const filterId = document.getElementById('history_vehicle_filter')?.value || '';
+        const list = filterId
+            ? globalInsurances.filter(ins => String(ins.vehicle_id) === String(filterId))
+            : globalInsurances;
 
-        globalInsurances = data || [];
-        checkReminders();
-
-        if (globalInsurances.length === 0) { insDiv.innerHTML = 'Henüz sigorta/kasko kaydı yok.'; calculateTotalCost(); return; }
+        if (list.length === 0) {
+            insDiv.innerHTML = filterId ? 'Seçili araç için sigorta/kasko kaydı yok.' : 'Henüz sigorta/kasko kaydı yok.';
+            return;
+        }
 
         insDiv.innerHTML = '';
-        globalInsurances.forEach(ins => {
+        list.forEach(ins => {
             const vehicleInfo = ins.vehicles ? `${ins.vehicles.brand} ${ins.vehicles.model}` : 'Araç';
             const costInfo = ins.cost ? ` | Ücret: ${ins.cost} TL` : '';
             const companyInfo = ins.company_name ? ` (${ins.company_name})` : '';
@@ -1540,25 +1859,40 @@
                     <strong>${vehicleInfo} - ${ins.insurance_type}</strong>${companyInfo}${costInfo}<br>
                     Başlangıç: ${ins.start_date} | <strong>Bitiş: ${ins.expiry_date}</strong>${reportHtml}<br>
                     <a href="${calUrl}" target="_blank" rel="noopener noreferrer" class="btn-calendar">📅 Takvime Ekle</a>
-                    <br><button class="btn-danger" onclick="deleteInsurance('${ins.id}')">Poliçeyi Sil</button>
+                    <div class="card-actions">
+                        <button class="btn-edit" onclick="openEditModal('insurance', '${ins.id}')">✏️ Düzenle</button>
+                        <button class="btn-danger" onclick="deleteInsurance('${ins.id}')">Poliçeyi Sil</button>
+                    </div>
                 </div>
             `;
         });
+    }
+
+    async function fetchInsurances() {
+        const insDiv = document.getElementById('insurance-list');
+        const { data, error } = await supabase.from('insurance_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
+        if (error) { insDiv.innerHTML = 'Sigortalar yüklenemedi: ' + error.message; return; }
+
+        globalInsurances = data || [];
+        checkReminders();
+        renderInsurances();
         calculateTotalCost();
     }
 
-    async function fetchLogs() {
+    function renderLogs() {
         const logDiv = document.getElementById('log-list');
-        const { data, error } = await supabase.from('maintenance_logs').select('*, vehicles(brand, model)').order('date', { ascending: false });
-        if (error) { logDiv.innerHTML = 'Bakımlar yüklenemedi: ' + error.message; return; }
+        const filterId = document.getElementById('history_vehicle_filter')?.value || '';
+        const list = filterId
+            ? globalMaintenance.filter(log => String(log.vehicle_id) === String(filterId))
+            : globalMaintenance;
 
-        globalMaintenance = data || [];
-        checkReminders();
-
-        if (globalMaintenance.length === 0) { logDiv.innerHTML = 'Henüz bakım kaydı yok.'; calculateTotalCost(); return; }
+        if (list.length === 0) {
+            logDiv.innerHTML = filterId ? 'Seçili araç için bakım kaydı yok.' : 'Henüz bakım kaydı yok.';
+            return;
+        }
 
         logDiv.innerHTML = '';
-        globalMaintenance.forEach(log => {
+        list.forEach(log => {
             const vehicleInfo = log.vehicles ? `${log.vehicles.brand} ${log.vehicles.model}` : 'Araç';
             const reportHtml = log.receipt_url ? `<br><a href="${log.receipt_url}" target="_blank" rel="noopener noreferrer" class="receipt-link">📄 Fiş / Fatura Belgesini Görüntüle</a>` : '';
             const nextInfo = (log.next_km || log.next_date) ? `<br><span style="color:#fca5a5; font-size:11px;">Sonraki Bakım: ${log.next_km ? log.next_km + ' KM' : ''} ${log.next_date ? '(' + log.next_date + ')' : ''}</span>` : '';
@@ -1574,25 +1908,40 @@
                     <strong>${vehicleInfo} - ${log.title}</strong><br>
                     Tutar: ${log.cost} TL | İşlem KM: ${log.km || '-'}<br>
                     Tarih: ${log.date || '-'}${nextInfo}${reportHtml}${calBtn}
-                    <br><button class="btn-danger" onclick="deleteLog('${log.id}')">Bakım Kaydını Sil</button>
+                    <div class="card-actions">
+                        <button class="btn-edit" onclick="openEditModal('maintenance', '${log.id}')">✏️ Düzenle</button>
+                        <button class="btn-danger" onclick="deleteLog('${log.id}')">Bakım Kaydını Sil</button>
+                    </div>
                 </div>
             `;
         });
+    }
+
+    async function fetchLogs() {
+        const logDiv = document.getElementById('log-list');
+        const { data, error } = await supabase.from('maintenance_logs').select('*, vehicles(brand, model)').order('date', { ascending: false });
+        if (error) { logDiv.innerHTML = 'Bakımlar yüklenemedi: ' + error.message; return; }
+
+        globalMaintenance = data || [];
+        checkReminders();
+        renderLogs();
         calculateTotalCost();
     }
 
-    async function fetchInspections() {
+    function renderInspections() {
         const inspDiv = document.getElementById('inspection-list');
-        const { data, error } = await supabase.from('inspection_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
-        if (error) { inspDiv.innerHTML = 'Muayeneler yüklenemedi: ' + error.message; return; }
+        const filterId = document.getElementById('history_vehicle_filter')?.value || '';
+        const list = filterId
+            ? globalInspections.filter(insp => String(insp.vehicle_id) === String(filterId))
+            : globalInspections;
 
-        globalInspections = data || [];
-        checkReminders();
-
-        if (globalInspections.length === 0) { inspDiv.innerHTML = 'Henüz muayene kaydı yok.'; calculateTotalCost(); return; }
+        if (list.length === 0) {
+            inspDiv.innerHTML = filterId ? 'Seçili araç için muayene kaydı yok.' : 'Henüz muayene kaydı yok.';
+            return;
+        }
 
         inspDiv.innerHTML = '';
-        globalInspections.forEach(insp => {
+        list.forEach(insp => {
             const vehicleInfo = insp.vehicles ? `${insp.vehicles.brand} ${insp.vehicles.model}` : 'Araç';
             const costInfo = insp.cost ? ` | Ücret: ${insp.cost} TL` : '';
             const reportHtml = insp.report_url ? `<br><a href="${insp.report_url}" target="_blank" rel="noopener noreferrer" class="receipt-link">📄 Muayene Raporu</a>` : '';
@@ -1603,10 +1952,23 @@
                     <strong>${vehicleInfo} - Muayene</strong>${costInfo}<br>
                     Tarih: ${insp.inspection_date} | <strong>Son Geçerlilik: ${insp.expiry_date}</strong>${reportHtml}<br>
                     <a href="${calUrl}" target="_blank" rel="noopener noreferrer" class="btn-calendar">📅 Takvime Ekle</a>
-                    <br><button class="btn-danger" onclick="deleteInspection('${insp.id}')">Muayene Kaydını Sil</button>
+                    <div class="card-actions">
+                        <button class="btn-edit" onclick="openEditModal('inspection', '${insp.id}')">✏️ Düzenle</button>
+                        <button class="btn-danger" onclick="deleteInspection('${insp.id}')">Muayene Kaydını Sil</button>
+                    </div>
                 </div>
             `;
         });
+    }
+
+    async function fetchInspections() {
+        const inspDiv = document.getElementById('inspection-list');
+        const { data, error } = await supabase.from('inspection_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
+        if (error) { inspDiv.innerHTML = 'Muayeneler yüklenemedi: ' + error.message; return; }
+
+        globalInspections = data || [];
+        checkReminders();
+        renderInspections();
         calculateTotalCost();
     }
 
@@ -1616,17 +1978,69 @@
         const year = document.getElementById('year').value;
         const current_km = document.getElementById('current_km').value;
         const plate = document.getElementById('plate').value.trim().toUpperCase();
+        const note = document.getElementById('vehicle_note').value.trim();
+        const btn = document.getElementById('btn_add_vehicle');
+
         if (!brand || !model || !current_km) { alert('Lütfen marka, model ve kilometre alanlarını doldurun!'); return; }
-        const { error } = await supabase.from('vehicles').insert([{ user_id: currentUserId, brand, model, year: year ? parseInt(year) : null, current_km: parseInt(current_km), plate }]);
-        if (error) alert('Kayıt başarısız: ' + error.message); else { alert('Araç eklendi!'); document.getElementById('brand').value = ''; document.getElementById('model').value = ''; document.getElementById('year').value = ''; document.getElementById('current_km').value = ''; document.getElementById('plate').value = ''; await fetchVehicles(); }
+
+        btn.disabled = true;
+        btn.innerText = 'Kaydediliyor...';
+        try {
+            const payload = { user_id: currentUserId, brand, model, year: year ? parseInt(year) : null, current_km: parseInt(current_km), plate };
+            if (note) payload.note = note;
+
+            let { error } = await supabase.from('vehicles').insert([payload]);
+            if (error && error.message && error.message.includes('note')) {
+                delete payload.note;
+                ({ error } = await supabase.from('vehicles').insert([payload]));
+            }
+            if (error) alert('Kayıt başarısız: ' + error.message);
+            else {
+                alert('Araç eklendi!');
+                document.getElementById('brand').value = '';
+                document.getElementById('model').value = '';
+                document.getElementById('year').value = '';
+                document.getElementById('current_km').value = '';
+                document.getElementById('plate').value = '';
+                document.getElementById('vehicle_note').value = '';
+                await fetchVehicles();
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Aracı Kaydet';
+        }
     }
 
     window.updateVehicleKm = async function() {
         const vehicle_id = document.getElementById('km_vehicle_select').value;
         const new_km = document.getElementById('new_km').value;
+        const btn = document.getElementById('btn_update_km');
+
         if (!vehicle_id || !new_km) { alert('Lütfen araç seçin ve yeni KM girin!'); return; }
-        const { error } = await supabase.from('vehicles').update({ current_km: parseInt(new_km) }).eq('id', vehicle_id);
-        if (error) alert('Güncellenemedi: ' + error.message); else { alert('KM güncellendi!'); document.getElementById('new_km').value = ''; await fetchVehicles(); await fetchLogs(); }
+        const parsedKm = parseInt(new_km, 10);
+        if (Number.isNaN(parsedKm) || parsedKm < 0) { alert('Geçerli bir kilometre girin!'); return; }
+
+        const currentVeh = globalVehicles.find(v => String(v.id) === String(vehicle_id));
+        if (currentVeh && typeof currentVeh.current_km === 'number' && parsedKm < currentVeh.current_km) {
+            const ok = confirm(`Girilen yeni KM (${parsedKm.toLocaleString('tr-TR')}), mevcut KM'den (${currentVeh.current_km.toLocaleString('tr-TR')}) düşük. Yine de güncellensin mi?`);
+            if (!ok) return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = 'Güncelleniyor...';
+        try {
+            const { error } = await supabase.from('vehicles').update({ current_km: parsedKm }).eq('id', vehicle_id);
+            if (error) alert('Güncellenemedi: ' + error.message);
+            else {
+                alert('KM güncellendi!');
+                document.getElementById('new_km').value = '';
+                await fetchVehicles();
+                await fetchLogs();
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Kilometreyi Güncelle';
+        }
     }
 
     window.addInsuranceLog = async function() {
@@ -1640,6 +2054,7 @@
         const btn = document.getElementById('btn_add_ins');
 
         if (!vehicle_id || !start_date || !expiry_date) { alert('Lütfen araç ve tarih alanlarını doldurun!'); return; }
+        if (expiry_date < start_date) { alert('Poliçe bitiş tarihi başlangıç tarihinden önce olamaz!'); return; }
 
         btn.disabled = true;
         btn.innerText = "Kaydediliyor...";
@@ -1679,6 +2094,10 @@
         const btn = document.getElementById('btn_add_log');
 
         if (!vehicle_id || !title || !cost) { alert('Lütfen zorunlu alanları doldurun!'); return; }
+        if (date && next_date && next_date < date) {
+            const ok = confirm('Sonraki bakım tarihi işlem tarihinden önce görünüyor. Yine de eklensin mi?');
+            if (!ok) return;
+        }
 
         btn.disabled = true;
         btn.innerText = "Kaydediliyor...";
@@ -1715,6 +2134,7 @@
         const btn = document.getElementById('btn_add_insp');
 
         if (!vehicle_id || !inspection_date || !expiry_date) { alert('Lütfen tarih alanlarını doldurun!'); return; }
+        if (expiry_date < inspection_date) { alert('Son geçerlilik tarihi muayene tarihinden önce olamaz!'); return; }
 
         btn.disabled = true;
         btn.innerText = "Kaydediliyor...";
@@ -1744,6 +2164,14 @@
 
     window.deleteVehicle = async function(id) {
         if (confirm('Aracı ve bu araca ait tüm bakım, sigorta ve muayene kayıtlarını silmek istediğinize emin misiniz?')) {
+            const relatedMaint = globalMaintenance.filter(m => String(m.vehicle_id) === String(id));
+            const relatedIns = globalInsurances.filter(s => String(s.vehicle_id) === String(id));
+            const relatedInsp = globalInspections.filter(i => String(i.vehicle_id) === String(id));
+
+            for (const m of relatedMaint) await deleteReceiptFileByUrl(m.receipt_url);
+            for (const s of relatedIns) await deleteReceiptFileByUrl(s.policy_url);
+            for (const i of relatedInsp) await deleteReceiptFileByUrl(i.report_url);
+
             await supabase.from('maintenance_logs').delete().eq('vehicle_id', id);
             await supabase.from('insurance_logs').delete().eq('vehicle_id', id);
             await supabase.from('inspection_logs').delete().eq('vehicle_id', id);
@@ -1763,6 +2191,8 @@
 
     window.deleteInsurance = async function(id) {
         if (confirm('Silmek istediğinize emin misiniz?')) {
+            const target = globalInsurances.find(item => String(item.id) === String(id));
+            if (target && target.policy_url) await deleteReceiptFileByUrl(target.policy_url);
             const { error } = await supabase.from('insurance_logs').delete().eq('id', id);
             if (error) alert('Silme hatası: ' + error.message); else fetchInsurances();
         }
@@ -1770,6 +2200,8 @@
 
     window.deleteLog = async function(id) {
         if (confirm('Silmek istediğinize emin misiniz?')) {
+            const target = globalMaintenance.find(item => String(item.id) === String(id));
+            if (target && target.receipt_url) await deleteReceiptFileByUrl(target.receipt_url);
             const { error } = await supabase.from('maintenance_logs').delete().eq('id', id);
             if (error) alert('Silme hatası: ' + error.message); else fetchLogs();
         }
@@ -1777,6 +2209,8 @@
 
     window.deleteInspection = async function(id) {
         if (confirm('Silmek istediğinize emin misiniz?')) {
+            const target = globalInspections.find(item => String(item.id) === String(id));
+            if (target && target.report_url) await deleteReceiptFileByUrl(target.report_url);
             const { error } = await supabase.from('inspection_logs').delete().eq('id', id);
             if (error) alert('Silme hatası: ' + error.message); else fetchInspections();
         }
@@ -1790,15 +2224,15 @@
             return;
         }
 
-        const vehicle = globalVehicles.find(v => v.id === vehicleId);
+        const vehicle = globalVehicles.find(v => String(v.id) === String(vehicleId));
         if (!vehicle) {
             alert('Araç bulunamadı!');
             return;
         }
 
-        const vehicleMaint = globalMaintenance.filter(m => m.vehicle_id === vehicleId);
-        const vehicleInsp = globalInspections.filter(i => i.vehicle_id === vehicleId);
-        const vehicleIns = globalInsurances.filter(s => s.vehicle_id === vehicleId);
+        const vehicleMaint = globalMaintenance.filter(m => String(m.vehicle_id) === String(vehicleId));
+        const vehicleInsp = globalInspections.filter(i => String(i.vehicle_id) === String(vehicleId));
+        const vehicleIns = globalInsurances.filter(s => String(s.vehicle_id) === String(vehicleId));
 
         let totalMaintCost = vehicleMaint.reduce((acc, item) => acc + (parseFloat(item.cost) || 0), 0);
         let totalInspCost = vehicleInsp.reduce((acc, item) => acc + (parseFloat(item.cost) || 0), 0);
@@ -1854,6 +2288,7 @@
                         <p><strong>Marka / Model:</strong> ${vehicle.brand} ${vehicle.model}</p>
                         <p><strong>Model Yılı:</strong> ${vehicle.year || '-'}</p>
                         <p><strong>Güncel Kilometre:</strong> ${vehicle.current_km ? vehicle.current_km.toLocaleString('tr-TR') + ' KM' : '-'}</p>
+                        ${vehicle.note ? `<p><strong>Not:</strong> ${vehicle.note}</p>` : ''}
                     </div>
                     <div class="card">
                         <h3>💰 Harcama Özeti</h3>
