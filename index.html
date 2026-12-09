@@ -1111,6 +1111,15 @@
         return `${window.location.origin}${window.location.pathname}`;
     }
 
+    function refreshAllDerivedViews() {
+        checkReminders();
+        renderFuelLogs();
+        renderInsurances();
+        renderInspections();
+        renderLogs();
+        calculateTotalCost();
+    }
+
     // ⚙️ ARACA ÖZEL BAKIM PERİYODU YARDIMCILARI (LocalStorage + DB uyumlu)
     function getVehicleIntervalsMap() {
         try {
@@ -1368,7 +1377,7 @@
                 if (error) { alert('Güncellenemedi: ' + error.message); return; }
                 closeModal('edit-record-modal');
                 await fetchVehicles();
-                await fetchLogs();
+                refreshAllDerivedViews();
             } else if (type === 'fuel') {
                 const litersVal = document.getElementById('edit_fuel_liters').value;
                 const costVal = document.getElementById('edit_fuel_cost').value;
@@ -2033,10 +2042,14 @@
 
     async function loadAllData() {
         await fetchVehicles();
-        await fetchFuelLogs();
-        await fetchInsurances();
-        await fetchLogs();
-        await fetchInspections();
+        await Promise.all([
+            fetchFuelLogs(),
+            fetchInsurances(),
+            fetchLogs(),
+            fetchInspections()
+        ]);
+        refreshAllDerivedViews();
+
         const today = new Date();
         document.getElementById('log_date').valueAsDate = today;
         document.getElementById('insp_date').valueAsDate = today;
@@ -2091,10 +2104,10 @@
                 const vehicleName = ins.vehicles ? `${ins.vehicles.brand} ${ins.vehicles.model}` : 'Araç';
                 if (diffDays <= 15 && diffDays >= 0) {
                     hasWarning = true;
-                    warningText += `🛡️ <strong>${vehicleName}</strong> ${ins.insurance_type} bitişine <strong>${diffDays} gün</strong> kaldı!<br>`;
+                    warningText += `🛡️ <strong>${escapeAttr(vehicleName)}</strong> ${escapeAttr(ins.insurance_type)} bitişine <strong>${diffDays} gün</strong> kaldı!<br>`;
                 } else if (diffDays < 0) {
                     hasWarning = true;
-                    warningText += `🚨 <strong>${vehicleName}</strong> ${ins.insurance_type} süresi <strong>DOLMUŞ!</strong><br>`;
+                    warningText += `🚨 <strong>${escapeAttr(vehicleName)}</strong> ${escapeAttr(ins.insurance_type)} süresi <strong>DOLMUŞ!</strong><br>`;
                 }
             }
         });
@@ -2106,10 +2119,10 @@
                 const vehicleName = insp.vehicles ? `${insp.vehicles.brand} ${insp.vehicles.model}` : 'Araç';
                 if (diffDays <= 30 && diffDays >= 0) {
                     hasWarning = true;
-                    warningText += `⚠️ <strong>${vehicleName}</strong> muayenesine <strong>${diffDays} gün</strong> kaldı!<br>`;
+                    warningText += `⚠️ <strong>${escapeAttr(vehicleName)}</strong> muayenesine <strong>${diffDays} gün</strong> kaldı!<br>`;
                 } else if (diffDays < 0) {
                     hasWarning = true;
-                    warningText += `🚨 <strong>${vehicleName}</strong> muayene süresi <strong>GEÇMİŞ!</strong><br>`;
+                    warningText += `🚨 <strong>${escapeAttr(vehicleName)}</strong> muayene süresi <strong>GEÇMİŞ!</strong><br>`;
                 }
             }
         });
@@ -2122,20 +2135,20 @@
                 const diffDays = Math.ceil((nextDate - today) / (1000 * 60 * 60 * 24));
                 if (diffDays <= 15 && diffDays >= 0) {
                     hasWarning = true;
-                    warningText += `🔧 <strong>${vehicleName}</strong> (${log.title}) bakım tarihine <strong>${diffDays} gün</strong> kaldı!<br>`;
+                    warningText += `🔧 <strong>${escapeAttr(vehicleName)}</strong> (${escapeAttr(log.title)}) bakım tarihine <strong>${diffDays} gün</strong> kaldı!<br>`;
                 } else if (diffDays < 0) {
                     hasWarning = true;
-                    warningText += `🔧 <strong>${vehicleName}</strong> (${log.title}) bakım tarihi <strong>geldi/geçti!</strong><br>`;
+                    warningText += `🔧 <strong>${escapeAttr(vehicleName)}</strong> (${escapeAttr(log.title)}) bakım tarihi <strong>geldi/geçti!</strong><br>`;
                 }
             }
             if (log.next_km && vehicle && vehicle.current_km) {
                 const kmDiff = log.next_km - vehicle.current_km;
                 if (kmDiff <= 1000 && kmDiff >= 0) {
                     hasWarning = true;
-                    warningText += `📊 <strong>${vehicleName}</strong> bakım kilometresine <strong>${kmDiff} KM</strong> kaldı!<br>`;
+                    warningText += `📊 <strong>${escapeAttr(vehicleName)}</strong> bakım kilometresine <strong>${kmDiff} KM</strong> kaldı!<br>`;
                 } else if (kmDiff < 0) {
                     hasWarning = true;
-                    warningText += `📊 <strong>${vehicleName}</strong> bakım kilometresini <strong>${Math.abs(kmDiff)} KM</strong> aştınız!<br>`;
+                    warningText += `📊 <strong>${escapeAttr(vehicleName)}</strong> bakım kilometresini <strong>${Math.abs(kmDiff)} KM</strong> aştınız!<br>`;
                 }
             }
         });
@@ -2276,7 +2289,7 @@
         const prevHistoryFilter = historyFilterBox ? historyFilterBox.value : '';
         
         const { data, error } = await supabase.from('vehicles').select('*').order('created_at', { ascending: false });
-        if (error) { listDiv.innerHTML = 'Hata: ' + error.message; return; }
+        if (error) { listDiv.innerHTML = 'Hata: ' + escapeAttr(error.message); return; }
 
         const seenIds = new Set();
         globalVehicles = (data || []).filter(v => {
@@ -2343,7 +2356,6 @@
             historyFilterBox.value = prevHistoryFilter;
         }
         updateSuggestButtonLabel();
-        checkReminders();
     }
 
     // ⛽ YAKIT KAYITLARI & TÜKETİM HESABI (LocalStorage yedekli + Supabase)
@@ -2479,8 +2491,6 @@
         } else {
             globalFuelLogs = data || [];
         }
-        renderFuelLogs();
-        calculateTotalCost();
     }
 
     window.addFuelLog = async function() {
@@ -2536,6 +2546,7 @@
             document.getElementById('fuel_cost').value = '';
             document.getElementById('fuel_km').value = '';
             await fetchFuelLogs();
+            refreshAllDerivedViews();
         } finally {
             btn.disabled = false;
             btn.innerText = 'Yakıt Kaydını Ekle';
@@ -2548,11 +2559,15 @@
             const filtered = getLocalFuelLogs().filter(item => String(item.id) !== String(id));
             saveLocalFuelLogs(filtered);
             await fetchFuelLogs();
+            refreshAllDerivedViews();
             return;
         }
         const { error } = await supabase.from('fuel_logs').delete().eq('id', id);
         if (error) alert('Silme hatası: ' + error.message);
-        else await fetchFuelLogs();
+        else {
+            await fetchFuelLogs();
+            refreshAllDerivedViews();
+        }
     }
 
     function renderInsurances() {
@@ -2610,12 +2625,9 @@
     async function fetchInsurances() {
         const insDiv = document.getElementById('insurance-list');
         const { data, error } = await supabase.from('insurance_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
-        if (error) { insDiv.innerHTML = 'Sigortalar yüklenemedi: ' + error.message; return; }
+        if (error) { insDiv.innerHTML = 'Sigortalar yüklenemedi: ' + escapeAttr(error.message); return; }
 
         globalInsurances = data || [];
-        checkReminders();
-        renderInsurances();
-        calculateTotalCost();
     }
 
     function renderLogs() {
@@ -2686,12 +2698,9 @@
     async function fetchLogs() {
         const logDiv = document.getElementById('log-list');
         const { data, error } = await supabase.from('maintenance_logs').select('*, vehicles(brand, model)').order('date', { ascending: false });
-        if (error) { logDiv.innerHTML = 'Bakımlar yüklenemedi: ' + error.message; return; }
+        if (error) { logDiv.innerHTML = 'Bakımlar yüklenemedi: ' + escapeAttr(error.message); return; }
 
         globalMaintenance = data || [];
-        checkReminders();
-        renderLogs();
-        calculateTotalCost();
     }
 
     function renderInspections() {
@@ -2748,12 +2757,9 @@
     async function fetchInspections() {
         const inspDiv = document.getElementById('inspection-list');
         const { data, error } = await supabase.from('inspection_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
-        if (error) { inspDiv.innerHTML = 'Muayeneler yüklenemedi: ' + error.message; return; }
+        if (error) { inspDiv.innerHTML = 'Muayeneler yüklenemedi: ' + escapeAttr(error.message); return; }
 
         globalInspections = data || [];
-        checkReminders();
-        renderInspections();
-        calculateTotalCost();
     }
 
     window.addVehicle = async function() {
@@ -2801,6 +2807,7 @@
                 document.getElementById('plate').value = '';
                 document.getElementById('vehicle_note').value = '';
                 await fetchVehicles();
+                refreshAllDerivedViews();
             }
         } finally {
             btn.disabled = false;
@@ -2832,7 +2839,7 @@
                 alert('KM güncellendi!');
                 document.getElementById('new_km').value = '';
                 await fetchVehicles();
-                await fetchLogs();
+                refreshAllDerivedViews();
             }
         } finally {
             btn.disabled = false;
@@ -2873,7 +2880,15 @@
 
             const { error } = await supabase.from('insurance_logs').insert([{ user_id: currentUserId, vehicle_id, insurance_type, company_name, start_date, expiry_date, cost: cost ? parseFloat(cost) : null, policy_url }]);
             
-            if (error) alert('Kayıt başarısız: ' + error.message); else { alert('Poliçe eklendi!'); document.getElementById('company_name').value = ''; document.getElementById('ins_cost').value = ''; document.getElementById('policy_file').value = ''; fetchInsurances(); }
+            if (error) alert('Kayıt başarısız: ' + error.message);
+            else {
+                alert('Poliçe eklendi!');
+                document.getElementById('company_name').value = '';
+                document.getElementById('ins_cost').value = '';
+                document.getElementById('policy_file').value = '';
+                await fetchInsurances();
+                refreshAllDerivedViews();
+            }
         } finally {
             btn.disabled = false;
             btn.innerText = "Poliçeyi Kaydet";
@@ -2917,7 +2932,18 @@
 
             const { error } = await supabase.from('maintenance_logs').insert([{ user_id: currentUserId, vehicle_id, title, cost: parseFloat(cost), km: km ? parseInt(km, 10) : null, date: date || null, next_km: next_km ? parseInt(next_km, 10) : null, next_date: next_date || null, receipt_url }]);
             
-            if (error) alert('Kayıt başarısız: ' + error.message); else { alert('Bakım eklendi!'); document.getElementById('title').value = ''; document.getElementById('cost').value = ''; document.getElementById('log_km').value = ''; document.getElementById('next_km').value = ''; document.getElementById('next_date').value = ''; document.getElementById('receipt_file').value = ''; fetchLogs(); }
+            if (error) alert('Kayıt başarısız: ' + error.message);
+            else {
+                alert('Bakım eklendi!');
+                document.getElementById('title').value = '';
+                document.getElementById('cost').value = '';
+                document.getElementById('log_km').value = '';
+                document.getElementById('next_km').value = '';
+                document.getElementById('next_date').value = '';
+                document.getElementById('receipt_file').value = '';
+                await fetchLogs();
+                refreshAllDerivedViews();
+            }
         } finally {
             btn.disabled = false;
             btn.innerText = "Bakım Kaydını Ekle";
@@ -2955,7 +2981,16 @@
 
             const { error } = await supabase.from('inspection_logs').insert([{ user_id: currentUserId, vehicle_id, inspection_date, expiry_date, cost: cost ? parseFloat(cost) : null, report_url }]);
             
-            if (error) alert('Kayıt başarısız: ' + error.message); else { alert('Muayene eklendi!'); document.getElementById('insp_date').value = ''; document.getElementById('insp_expiry').value = ''; document.getElementById('insp_cost').value = ''; document.getElementById('report_file').value = ''; fetchInspections(); }
+            if (error) alert('Kayıt başarısız: ' + error.message);
+            else {
+                alert('Muayene eklendi!');
+                document.getElementById('insp_date').value = '';
+                document.getElementById('insp_expiry').value = '';
+                document.getElementById('insp_cost').value = '';
+                document.getElementById('report_file').value = '';
+                await fetchInspections();
+                refreshAllDerivedViews();
+            }
         } finally {
             btn.disabled = false;
             btn.innerText = "Muayene Kaydını Ekle";
@@ -2983,11 +3018,14 @@
                 alert('Silme hatası: ' + error.message);
             } else { 
                 alert('Araç başarıyla silindi.');
-                await fetchVehicles(); 
-                await fetchFuelLogs();
-                await fetchInsurances(); 
-                await fetchLogs(); 
-                await fetchInspections(); 
+                await fetchVehicles();
+                await Promise.all([
+                    fetchFuelLogs(),
+                    fetchInsurances(),
+                    fetchLogs(),
+                    fetchInspections()
+                ]);
+                refreshAllDerivedViews();
             }
         }
     }
@@ -2997,7 +3035,11 @@
             const target = globalInsurances.find(item => String(item.id) === String(id));
             if (target && target.policy_url) await deleteReceiptFileByUrl(target.policy_url);
             const { error } = await supabase.from('insurance_logs').delete().eq('id', id);
-            if (error) alert('Silme hatası: ' + error.message); else fetchInsurances();
+            if (error) alert('Silme hatası: ' + error.message);
+            else {
+                await fetchInsurances();
+                refreshAllDerivedViews();
+            }
         }
     }
 
@@ -3006,7 +3048,11 @@
             const target = globalMaintenance.find(item => String(item.id) === String(id));
             if (target && target.receipt_url) await deleteReceiptFileByUrl(target.receipt_url);
             const { error } = await supabase.from('maintenance_logs').delete().eq('id', id);
-            if (error) alert('Silme hatası: ' + error.message); else fetchLogs();
+            if (error) alert('Silme hatası: ' + error.message);
+            else {
+                await fetchLogs();
+                refreshAllDerivedViews();
+            }
         }
     }
 
@@ -3015,7 +3061,11 @@
             const target = globalInspections.find(item => String(item.id) === String(id));
             if (target && target.report_url) await deleteReceiptFileByUrl(target.report_url);
             const { error } = await supabase.from('inspection_logs').delete().eq('id', id);
-            if (error) alert('Silme hatası: ' + error.message); else fetchInspections();
+            if (error) alert('Silme hatası: ' + error.message);
+            else {
+                await fetchInspections();
+                refreshAllDerivedViews();
+            }
         }
     }
 
@@ -3165,7 +3215,7 @@
                         .no-print { display: none; }
                     }
                 </style>
-                </head>
+            </head>
             <body>
                 <div class="header">
                     <div>
