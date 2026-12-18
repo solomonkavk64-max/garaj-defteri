@@ -22,5 +22,14 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "/garaj-defteri/screenshot1.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "GarajDefteri Panel ve Araç Geçmişi"
+    }
   ]
 }
