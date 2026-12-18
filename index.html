@@ -737,7 +737,6 @@
         <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 20px 0;">Aracınızın Tüm Geçmişi Parmaklarınızın Ucunda</p>
         
         <div class="form-group" style="text-align: left;">
-            <!-- 🔵 GOOGLE İLE GİRİŞ BUTONU -->
             <button type="button" id="btn-google-login" onclick="handleGoogleLogin()" class="btn-google">
                 <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                     <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -762,8 +761,6 @@
             
             <button onclick="handleLogin()" class="btn-secondary">Giriş Yap</button>
             <button onclick="handleSignup()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); margin-top: 10px;">Yeni Hesap Oluştur</button>
-            
-            <!-- 👤 MİSAFİR GİRİŞİ BUTONU -->
             <button onclick="handleGuestLogin()" class="btn-guest">👤 Misafir Olarak Devam Et</button>
         </div>
 
@@ -805,14 +802,12 @@
         
         <div id="alert-container" class="alert-box"></div>
 
-        <!-- 🗂️ SEKME MENÜSÜ -->
         <div class="tab-bar">
             <button type="button" class="tab-btn active" data-tab="tab-garage" onclick="switchTab('tab-garage')">🚘 Garajım</button>
             <button type="button" class="tab-btn" data-tab="tab-add" onclick="switchTab('tab-add')">➕ İşlem Ekle</button>
             <button type="button" class="tab-btn" data-tab="tab-history" onclick="switchTab('tab-history')">📋 Geçmiş & Rapor</button>
         </div>
 
-        <!-- SEKME 1: GARAJIM (ÖZET + ARAÇLAR + KM GÜNCELLE) -->
         <div id="tab-garage" class="tab-panel active">
             <div class="summary-box">
                 <h3>💰 Maliyet Özeti</h3>
@@ -862,9 +857,7 @@
             <div id="vehicle-list">Yükleniyor...</div>
         </div>
 
-        <!-- SEKME 2: İŞLEM EKLE (YAKIT + BAKIM + SİGORTA + MUAYENE) -->
         <div id="tab-add" class="tab-panel">
-            <!-- ⛽ YAKIT / DOLUM KAYDI -->
             <div class="form-group" id="fuel-form-box">
                 <h3 style="color: #22d3ee;">⛽ Yakıt / Dolum Kaydı Ekle</h3>
                 <label for="fuel_vehicle_select">Araç Seçin:</label>
@@ -942,7 +935,6 @@
             </div>
         </div>
 
-        <!-- SEKME 3: GEÇMİŞ & RAPOR -->
         <div id="tab-history" class="tab-panel">
             <div class="form-group">
                 <h3>🔎 Geçmiş Kayıtları Filtrele</h3>
@@ -982,7 +974,6 @@
             <div id="log-list">Yükleniyor...</div>
         </div>
 
-        <!-- 📤 PAYLAŞ & GOOGLE PLAY DEĞERLENDİR BUTONLARI -->
         <div class="store-actions-grid">
             <button type="button" class="btn-store-action" onclick="shareApp()">📤 Uygulamayı Paylaş</button>
             <button type="button" class="btn-store-action" onclick="rateOnPlayStore()">⭐ Play'de Değerlendir</button>
@@ -999,7 +990,7 @@
 
 </div>
 
-<!-- ✏️ KAYIT DÜZENLEME MODALI -->
+<!-- Modallar -->
 <div id="edit-record-modal" class="modal">
     <div class="modal-content">
         <h3 style="color: #60a5fa;">✏️ Kaydı Düzenle</h3>
@@ -1009,7 +1000,6 @@
     </div>
 </div>
 
-<!-- 💾 MİSAFİR HESABINI KALICI HESABA DÖNÜŞTÜRME MODALI -->
 <div id="upgrade-guest-modal" class="modal">
     <div class="modal-content">
         <h3 style="color: var(--success);">💾 Misafir Hesabını Kalıcı Yap</h3>
@@ -1037,7 +1027,6 @@
     </div>
 </div>
 
-<!-- 🗑️ KALICI HESAP VE VERİ SİLME MODALI -->
 <div id="delete-account-modal" class="modal">
     <div class="modal-content">
         <h3 style="color: #ef4444;">🗑️ Hesabı ve Verileri Kalıcı Olarak Sil</h3>
@@ -1094,7 +1083,6 @@
 <script type="module">
     import { supabase } from './supabase.js'
 
-    // 📦 GOOGLE PLAY & PAYLAŞIM AYARLARI
     const PLAY_STORE_PACKAGE = 'com.garajdefteri.tr';
     const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PLAY_STORE_PACKAGE}`;
 
@@ -1120,7 +1108,6 @@
         calculateTotalCost();
     }
 
-    // ⚙️ ARACA ÖZEL BAKIM PERİYODU YARDIMCILARI (LocalStorage + DB uyumlu)
     function getVehicleIntervalsMap() {
         try {
             return JSON.parse(localStorage.getItem('gd_vehicle_intervals') || '{}');
@@ -1161,7 +1148,6 @@
         btn.textContent = `+${interval.toLocaleString('tr-TR')} KM Öner`;
     }
 
-    // 📤 UYGULAMAYI PAYLAŞ
     window.shareApp = async function() {
         const shareData = {
             title: 'GarajDefteri - Araç Bakım & Masraf Takip',
@@ -1185,7 +1171,6 @@
         }
     }
 
-    // ⭐ DOĞRUDAN GOOGLE PLAY'DE DEĞERLENDİR
     window.rateOnPlayStore = function() {
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
@@ -1195,7 +1180,6 @@
         }
     }
 
-    // 🧹 STORAGE DOSYA TEMİZLİĞİ
     async function deleteReceiptFileByUrl(fileUrl) {
         if (!fileUrl) return;
         try {
@@ -1210,7 +1194,6 @@
         }
     }
 
-    // 🏷️ HIZLI BAKIM ŞABLONU UYGULA
     window.applyMaintenanceTemplate = function(templateTitle) {
         const titleInput = document.getElementById('title');
         if (titleInput) {
@@ -1219,7 +1202,6 @@
         }
     }
 
-    // 🔎 GEÇMİŞ FİLTRESİ DEĞİŞİMİ
     window.handleHistoryFilterChange = function() {
         const selectedId = document.getElementById('history_vehicle_filter').value;
         const reportSelect = document.getElementById('report_vehicle_select');
@@ -1233,7 +1215,6 @@
         calculateTotalCost();
     }
 
-    // ✏️ KAYIT DÜZENLEME EKRANI
     window.openEditModal = function(type, id) {
         const container = document.getElementById('edit-fields-container');
         editingContext = { type, id };
@@ -1416,6 +1397,7 @@
                 }
                 closeModal('edit-record-modal');
                 await fetchFuelLogs();
+                refreshAllDerivedViews();
             } else if (type === 'maintenance') {
                 const title = document.getElementById('edit_title').value.trim();
                 const costVal = document.getElementById('edit_cost').value;
@@ -1442,6 +1424,7 @@
                 if (error) { alert('Güncellenemedi: ' + error.message); return; }
                 closeModal('edit-record-modal');
                 await fetchLogs();
+                refreshAllDerivedViews();
             } else if (type === 'insurance') {
                 const insurance_type = document.getElementById('edit_ins_type').value;
                 const company_name = document.getElementById('edit_company').value.trim();
@@ -1466,6 +1449,7 @@
                 if (error) { alert('Güncellenemedi: ' + error.message); return; }
                 closeModal('edit-record-modal');
                 await fetchInsurances();
+                refreshAllDerivedViews();
             } else if (type === 'inspection') {
                 const inspection_date = document.getElementById('edit_insp_date').value;
                 const expiry_date = document.getElementById('edit_insp_expiry').value;
@@ -1486,6 +1470,7 @@
                 if (error) { alert('Güncellenemedi: ' + error.message); return; }
                 closeModal('edit-record-modal');
                 await fetchInspections();
+                refreshAllDerivedViews();
             }
         } finally {
             btn.disabled = false;
@@ -1493,7 +1478,6 @@
         }
     }
 
-    // 🔵 GOOGLE İLE GİRİŞ FONKSİYONU
     window.handleGoogleLogin = async function() {
         const btn = document.getElementById('btn-google-login');
         if (btn) btn.disabled = true;
@@ -1521,7 +1505,6 @@
         }
     }
 
-    // 🔗 MİSAFİR HESABINI GOOGLE HESABINA BAĞLAMA
     window.handleLinkGoogleToGuest = async function() {
         const btn = document.getElementById('btn-link-google-guest');
         if (btn) btn.disabled = true;
@@ -1548,7 +1531,6 @@
         }
     }
 
-    // 💾 MİSAFİR HESABINI E-POSTA & ŞİFRE İLE KALICI HESABA DÖNÜŞTÜRME
     window.handleUpgradeGuest = async function() {
         const email = document.getElementById('upgrade_email').value.trim();
         const password = document.getElementById('upgrade_password').value;
@@ -1605,7 +1587,6 @@
         }
     }
 
-    // 🗑️ KALICI HESAP VE VERİ SİLME
     window.handleDeleteAccount = async function() {
         const confirmText = (document.getElementById('delete_confirm_input').value || '').trim().toUpperCase();
         if (confirmText !== 'SİL' && confirmText !== 'SIL') {
@@ -1652,7 +1633,6 @@
         }
     }
 
-    // 🗂️ SEKME GEÇİŞİ & BOŞ DURUM YÖNLENDİRMESİ
     window.switchTab = function(tabId, focusElementId = null) {
         document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -1673,7 +1653,6 @@
         }
     }
 
-    // 💡 AKILLI FORM ÖNERİLERİ (ARACA ÖZEL PERİYOT DESTEKLİ)
     window.suggestNextMaintenanceKm = function() {
         const logKmInput = document.getElementById('log_km');
         const nextKmInput = document.getElementById('next_km');
@@ -1708,7 +1687,6 @@
         expiryInput.value = `${yyyy}-${mm}-${dd}`;
     }
 
-    // 🔒 SIKI E-POSTA KONTROLÜ
     function validateEmailStrict(email) {
         const strictRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
         if (!strictRegex.test(email)) {
@@ -1945,7 +1923,6 @@
         }
     }
 
-    // 👤 MİSAFİR GİRİŞİ FONKSİYONU
     window.handleGuestLogin = async function() {
         const { data, error } = await supabase.auth.signInAnonymously();
         if (error) {
@@ -1992,7 +1969,6 @@
         }
     }
 
-    // 🚪 ÇIKIŞ
     window.handleLogout = async function() {
         if (isGuestUser) {
             const proceed = confirm(
@@ -2030,6 +2006,7 @@
                     }
                 }
                 localStorage.removeItem(`gd_fuel_logs_${targetUserId}`);
+                localStorage.removeItem('gd_vehicle_intervals');
             } catch (err) {
                 alert('Misafir verileri silinirken bir hata oluştu: ' + err.message);
                 return;
@@ -2058,7 +2035,6 @@
         suggestOneYearExpiry();
     }
 
-    // 🏷️ DURUM ROZETİ HESAPLAYICILARI
     function getDateStatusBadge(expiryDateStr, warnThresholdDays = 15, labelPrefix = '') {
         if (!expiryDateStr) return '';
         const today = new Date();
@@ -2265,7 +2241,6 @@
         calculateTotalCost();
     }
 
-    // 📭 BOŞ DURUM (EMPTY STATE) YARDIMCISI
     function renderEmptyState(icon, title, desc, btnText, targetTab, focusId) {
         return `
             <div class="empty-state-card">
@@ -2358,7 +2333,6 @@
         updateSuggestButtonLabel();
     }
 
-    // ⛽ YAKIT KAYITLARI & TÜKETİM HESABI (LocalStorage yedekli + Supabase)
     function getLocalFuelLogs() {
         try {
             return JSON.parse(localStorage.getItem(`gd_fuel_logs_${currentUserId}`) || '[]');
@@ -2626,7 +2600,6 @@
         const insDiv = document.getElementById('insurance-list');
         const { data, error } = await supabase.from('insurance_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
         if (error) { insDiv.innerHTML = 'Sigortalar yüklenemedi: ' + escapeAttr(error.message); return; }
-
         globalInsurances = data || [];
     }
 
@@ -2699,7 +2672,6 @@
         const logDiv = document.getElementById('log-list');
         const { data, error } = await supabase.from('maintenance_logs').select('*, vehicles(brand, model)').order('date', { ascending: false });
         if (error) { logDiv.innerHTML = 'Bakımlar yüklenemedi: ' + escapeAttr(error.message); return; }
-
         globalMaintenance = data || [];
     }
 
@@ -2758,7 +2730,6 @@
         const inspDiv = document.getElementById('inspection-list');
         const { data, error } = await supabase.from('inspection_logs').select('*, vehicles(brand, model)').order('expiry_date', { ascending: true });
         if (error) { inspDiv.innerHTML = 'Muayeneler yüklenemedi: ' + escapeAttr(error.message); return; }
-
         globalInspections = data || [];
     }
 
@@ -3069,7 +3040,6 @@
         }
     }
 
-    // 📊 TEK TIKLA CSV / EXCEL DIŞA AKTARMA
     window.exportVehicleCsv = function() {
         const vehicleId = document.getElementById('report_vehicle_select').value;
         if (!vehicleId) {
@@ -3153,7 +3123,6 @@
         URL.revokeObjectURL(url);
     }
 
-    // 📑 DİJİTAL GARAJ RAPORU (PDF) OLUŞTURMA FONKSİYONU
     window.generateVehicleReport = function() {
         const vehicleId = document.getElementById('report_vehicle_select').value;
         if (!vehicleId) {
@@ -3361,9 +3330,24 @@
         reportWindow.document.close();
     }
 
-    // Uygulama başlatıcısı
     checkUserSession();
+</script>
+
+<!-- ⚙️ SERVICE WORKER KAYDI (PWA Builder & Offline Desteği) -->
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { scope: './' })
+                .then((reg) => {
+                    if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                })
+                .catch((err) => console.warn('Service Worker kayıt hatası:', err));
+        });
+    }
 </script>
 
 </body>
 </html>
+```[cite: 12, 13]
+
+Değişiklikleri GitHub'a yükledikten sonra `sw.js` ile aynı dizinde olduğundan emin ol, uygulamayı bir kez açıp PWA Builder'da **Refresh / Test** tuşuna bas[cite: 12, 13].
